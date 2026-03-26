@@ -1,0 +1,18 @@
+# Dependency folders (sangat berat)
+node_modules/
+backend-wisata/node_modules/
+frontend-wisata/node_modules/
+
+# Production build
+frontend-wisata/dist/
+
+# Env files (berisi kunci rahasia/database)
+.env
+backend-wisata/.env
+
+# Database lokal (SQLite)
+*.sqlite
+backend-wisata/wisata.sqlite
+
+# OS files
+.DS_Store
