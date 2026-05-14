@@ -1,298 +1,439 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
-const KelolaTiket = () => {
-  // --- STATE MANAGEMENT ---
-  const [showForm, setShowForm] = useState(false);
-  const [showDetailModal, setShowDetailModal] = useState(false);
-  const [selectedTicket, setSelectedTicket] = useState(null);
-  const [isEditing, setIsEditing] = useState(false); // Mode Edit di dalam Modal
-
-  // Dummy Data (Nanti diganti API Supabase)
-  const [tickets, setTickets] = useState([
-    {
-      id: 1,
-      jenis: "Tiket Reguler",
-      harga: 15000,
-      deskripsi: "Akses masuk wisata alam dan spot foto utama.",
-      foto: "https://via.placeholder.com/150",
+// ─── SEED DATA ────────────────────────────────────────────────────────────────
+const SEED = [
+  {
+    id: 1,
+    type: "ticket",
+    title: "Negri Khayangan A",
+    location: "Magelang Jawa Tengah",
+    price: 10500,
+    facilities: ["Akses Benteng", "Spot Foto Area", "Parkir"],
+    description:
+      "Negri Khayangan A adalah paket tiket masuk reguler yang memberikan akses ke seluruh area wisata.",
+    image: {
+      alt: "Negri Khayangan A",
+      jpeg: {
+        sm: "https://images.unsplash.com/photo-1516466723877-e4ec1d736c8a?w=400",
+      },
     },
-    {
-      id: 2,
-      jenis: "Paket Bundling Makan",
-      harga: 35000,
-      deskripsi: "Tiket masuk + Kupon makan siang gratis di resto.",
-      foto: "https://via.placeholder.com/150",
+  },
+  {
+    id: 2,
+    type: "ticket",
+    title: "Negri Khayangan B",
+    location: "Magelang Jawa Tengah",
+    price: 5000,
+    facilities: ["Akses Benteng", "Spot Foto Area", "Parkir"],
+    description:
+      "Paket tiket masuk dengan harga terjangkau untuk pelajar dan backpacker.",
+    image: {
+      alt: "Negri Khayangan B",
+      jpeg: {
+        sm: "https://images.unsplash.com/photo-1533669955142-6a73332af4db?w=400",
+      },
     },
-  ]);
+  },
+];
 
-  // --- HANDLER FUNCTIONS ---
-  // Membuka Modal Detail
-  const handleOpenDetail = (ticket) => {
-    setSelectedTicket(ticket);
-    setIsEditing(false); // Pastikan masuk bukan mode edit
-    setShowDetailModal(true);
+// ─── KOMPONEN LUAR: FACILITY TAG INPUT ────────────────────────────────────────
+// Dipindah ke luar agar tidak re-render & tidak hilang fokus saat mengetik
+const FacilityTagInput = ({ value = [], onChange }) => {
+  const [draft, setDraft] = useState("");
+
+  const addTag = () => {
+    const tag = draft.trim();
+    if (!tag || value.includes(tag)) return;
+    onChange([...value, tag]);
+    setDraft("");
   };
 
-  // Menutup Modal Detail
-  const handleCloseDetail = () => {
-    setShowDetailModal(false);
-    setSelectedTicket(null);
-  };
+  const removeTag = (idx) => onChange(value.filter((_, i) => i !== idx));
 
-  // Fitur Hapus (Dummy)
-  const handleDelete = (id) => {
-    if (window.confirm("Yakin ingin menghapus jenis tiket ini?")) {
-      setTickets(tickets.filter((t) => t.id !== id));
-      handleCloseDetail();
-      alert("Tiket berhasil dihapus!");
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter" || e.key === ",") {
+      e.preventDefault();
+      addTag();
+    }
+    if (e.key === "Backspace" && !draft && value.length) {
+      removeTag(value.length - 1);
     }
   };
 
   return (
-    <div className="space-y-6">
-      {/* --- BAGIAN ATAS: HEADER & TOMBOL TAMBAH --- */}
-      <div className="flex justify-between items-center bg-white p-6 rounded-xl shadow-sm">
-        <div>
-          <h2 className="text-2xl font-bold text-gray-800">
-            Master Data Tiket
-          </h2>
-          <p className="text-sm text-gray-500 mt-1">
-            Kelola jenis, harga, dan informasi tiket yang dijual.
-          </p>
-        </div>
-        <button
-          onClick={() => setShowForm(!showForm)}
-          className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg font-medium transition-colors flex items-center gap-2"
+    <div
+      className="flex flex-wrap gap-2 w-full min-h-[44px] bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 focus-within:ring-2 focus-within:ring-[#008080]/20 focus-within:border-[#008080] transition-all cursor-text hover:bg-white"
+      onClick={() => document.getElementById("fac-draft")?.focus()}
+    >
+      {value.map((tag, i) => (
+        <span
+          key={i}
+          className="flex items-center gap-1.5 text-[11px] font-bold text-[#008080] bg-[#e0f2f1] px-2.5 py-1 rounded-[8px]"
         >
-          {showForm ? "✕ Batal Tambah" : "＋ Tambah Tiket Baru"}
-        </button>
-      </div>
+          {tag}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              removeTag(i);
+            }}
+            className="text-[#008080]/50 hover:text-red-500 transition-colors leading-none"
+          >
+            ✕
+          </button>
+        </span>
+      ))}
+      <input
+        id="fac-draft"
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        onKeyDown={handleKeyDown}
+        onBlur={addTag}
+        placeholder={value.length === 0 ? "Ketik lalu Enter atau koma..." : ""}
+        className="flex-1 min-w-[150px] text-sm font-semibold text-gray-800 outline-none bg-transparent placeholder:text-gray-400"
+      />
+    </div>
+  );
+};
 
-      {/* --- FORM TAMBAH TIKET (Tersembunyi by default) --- */}
-      {showForm && (
-        <div className="bg-white p-6 rounded-xl shadow-sm border-t-4 border-blue-500 animate-fade-in">
-          <h3 className="text-lg font-bold mb-4">Input Data Tiket Baru</h3>
-          <form className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700">
-                  Jenis Tiket
-                </label>
-                <input
-                  type="text"
-                  placeholder="Contoh: Tiket VIP"
-                  className="mt-1 w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700">
-                  Harga (Rp)
-                </label>
-                <input
-                  type="number"
-                  placeholder="Contoh: 50000"
-                  className="mt-1 w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
-                  required
-                />
-              </div>
+// ─── MODAL FORM (TAMBAH & EDIT) ───────────────────────────────────────────────
+const ModalForm = ({ data, onClose, onSave, isEdit }) => {
+  const [form, setForm] = useState(
+    data || {
+      title: "",
+      location: "",
+      price: "",
+      description: "",
+      facilities: [],
+      image: {
+        alt: "Tiket Baru",
+        jpeg: {
+          sm: "https://images.unsplash.com/photo-1516466723877-e4ec1d736c8a?w=400",
+        },
+      },
+    },
+  );
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm((prev) => ({
+      ...prev,
+      [name]: name === "price" ? Number(value) : value,
+    }));
+  };
+
+  const inputClass =
+    "w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#008080]/20 focus:border-[#008080] transition bg-gray-50 hover:bg-white focus:bg-white";
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-sm"
+      style={{ background: "rgba(0,0,0,0.45)" }}
+    >
+      <div className="bg-white rounded-2xl w-full max-w-lg shadow-xl overflow-hidden animate-[fadeIn_0.2s_ease-out]">
+        <div className="flex items-center justify-between px-6 py-4 border-b bg-gray-50/50">
+          <div>
+            <h3 className="font-extrabold text-gray-800 text-lg">
+              {isEdit ? "Edit Tiket" : "Tambah Tiket Baru"}
+            </h3>
+          </div>
+          <button
+            onClick={onClose}
+            className="text-gray-400 hover:bg-gray-200 w-8 h-8 rounded-full flex justify-center items-center"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div className="p-6 space-y-4 max-h-[65vh] overflow-y-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="md:col-span-2">
+              <label className="block text-xs font-bold text-gray-600 mb-1.5 uppercase">
+                Nama Tiket
+              </label>
+              <input
+                type="text"
+                name="title"
+                value={form.title}
+                onChange={handleChange}
+                className={inputClass}
+                placeholder="Cth: Tiket Reguler A"
+              />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700">
+              <label className="block text-xs font-bold text-gray-600 mb-1.5 uppercase">
+                Lokasi
+              </label>
+              <input
+                type="text"
+                name="location"
+                value={form.location}
+                onChange={handleChange}
+                className={inputClass}
+                placeholder="Cth: Magelang"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-gray-600 mb-1.5 uppercase">
+                Harga (Rp)
+              </label>
+              <input
+                type="number"
+                name="price"
+                value={form.price || ""}
+                onChange={handleChange}
+                className={inputClass}
+                placeholder="Cth: 10500"
+              />
+            </div>
+
+            {/* Input Tag Fasilitas */}
+            <div className="md:col-span-2">
+              <label className="block text-xs font-bold text-gray-600 mb-1.5 uppercase">
+                Fasilitas Tiket
+              </label>
+              <FacilityTagInput
+                value={form.facilities}
+                onChange={(newTags) =>
+                  setForm((prev) => ({ ...prev, facilities: newTags }))
+                }
+              />
+            </div>
+
+            <div className="md:col-span-2">
+              <label className="block text-xs font-bold text-gray-600 mb-1.5 uppercase">
                 Deskripsi Singkat
               </label>
               <textarea
-                rows="3"
-                placeholder="Fasilitas yang didapat..."
-                className="mt-1 w-full p-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
-                required
-              ></textarea>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700">
-                Upload Foto/Ikon Tiket
-              </label>
-              <input
-                type="file"
-                accept="image/*"
-                className="mt-1 w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                name="description"
+                rows={3}
+                value={form.description}
+                onChange={handleChange}
+                className={`${inputClass} resize-none`}
+                placeholder="Jelaskan detail tiket ini..."
               />
-            </div>
-            <div className="flex justify-end pt-2">
-              <button
-                type="button"
-                className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-md font-medium transition-colors"
-              >
-                Simpan ke Database
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
-
-      {/* --- TABEL DATA TIKET (READ) --- */}
-      <div className="bg-white rounded-xl shadow-sm overflow-hidden">
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-50">
-            <tr>
-              <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                Jenis Tiket
-              </th>
-              <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                Harga
-              </th>
-              <th className="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                Aksi
-              </th>
-            </tr>
-          </thead>
-          <tbody className="bg-white divide-y divide-gray-200">
-            {tickets.map((ticket) => (
-              <tr
-                key={ticket.id}
-                className="hover:bg-gray-50 transition-colors"
-              >
-                <td className="px-6 py-4 whitespace-nowrap">
-                  <div className="flex items-center">
-                    <img
-                      className="h-10 w-10 rounded-full object-cover mr-3"
-                      src={ticket.foto}
-                      alt=""
-                    />
-                    <div className="text-sm font-medium text-gray-900">
-                      {ticket.jenis}
-                    </div>
-                  </div>
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700 font-medium">
-                  Rp {ticket.harga.toLocaleString("id-ID")}
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                  <button
-                    onClick={() => handleOpenDetail(ticket)}
-                    className="text-blue-600 hover:text-blue-900 bg-blue-50 px-3 py-1 rounded-md"
-                  >
-                    Lihat Detail
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      {/* --- MODAL DETAIL & EDIT --- */}
-      {showDetailModal && selectedTicket && (
-        <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl shadow-xl w-full max-w-lg overflow-hidden animate-fade-in">
-            {/* Header Modal */}
-            <div className="bg-gray-900 p-4 flex justify-between items-center">
-              <h3 className="text-white font-bold text-lg">
-                {isEditing ? "Edit Data Tiket" : "Detail Informasi Tiket"}
-              </h3>
-              <button
-                onClick={handleCloseDetail}
-                className="text-gray-400 hover:text-white text-xl"
-              >
-                ✕
-              </button>
-            </div>
-
-            {/* Body Modal */}
-            <div className="p-6">
-              {isEditing ? (
-                // --- TAMPILAN MODE EDIT ---
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700">
-                      Jenis Tiket
-                    </label>
-                    <input
-                      type="text"
-                      defaultValue={selectedTicket.jenis}
-                      className="mt-1 w-full p-2 border border-gray-300 rounded-md"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700">
-                      Harga
-                    </label>
-                    <input
-                      type="number"
-                      defaultValue={selectedTicket.harga}
-                      className="mt-1 w-full p-2 border border-gray-300 rounded-md"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700">
-                      Deskripsi
-                    </label>
-                    <textarea
-                      defaultValue={selectedTicket.deskripsi}
-                      rows="3"
-                      className="mt-1 w-full p-2 border border-gray-300 rounded-md"
-                    ></textarea>
-                  </div>
-                </div>
-              ) : (
-                // --- TAMPILAN MODE DETAIL (BACA SAJA) ---
-                <div className="flex flex-col items-center text-center space-y-4">
-                  <img
-                    src={selectedTicket.foto}
-                    alt="Tiket"
-                    className="w-32 h-32 object-cover rounded-lg shadow-sm border"
-                  />
-                  <div>
-                    <h4 className="text-2xl font-bold text-gray-800">
-                      {selectedTicket.jenis}
-                    </h4>
-                    <p className="text-xl font-semibold text-green-600 mt-1">
-                      Rp {selectedTicket.harga.toLocaleString("id-ID")}
-                    </p>
-                  </div>
-                  <div className="bg-gray-50 p-4 rounded-lg w-full text-left">
-                    <p className="text-sm text-gray-500 font-semibold uppercase mb-1">
-                      Deskripsi Fasilitas:
-                    </p>
-                    <p className="text-gray-800">{selectedTicket.deskripsi}</p>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Footer Modal (Tombol Aksi) */}
-            <div className="bg-gray-50 p-4 border-t flex justify-end gap-3">
-              {isEditing ? (
-                <>
-                  <button
-                    onClick={() => setIsEditing(false)}
-                    className="px-4 py-2 text-gray-600 bg-gray-200 rounded-md hover:bg-gray-300"
-                  >
-                    Batal Edit
-                  </button>
-                  <button className="px-4 py-2 text-white bg-green-600 rounded-md hover:bg-green-700">
-                    Simpan Perubahan
-                  </button>
-                </>
-              ) : (
-                <>
-                  <button
-                    onClick={() => handleDelete(selectedTicket.id)}
-                    className="px-4 py-2 text-white bg-red-600 rounded-md hover:bg-red-700 transition-colors mr-auto"
-                  >
-                    Hapus Tiket
-                  </button>
-                  <button
-                    onClick={() => setIsEditing(true)}
-                    className="px-6 py-2 text-white bg-yellow-500 rounded-md hover:bg-yellow-600 transition-colors font-medium"
-                  >
-                    Edit Data
-                  </button>
-                </>
-              )}
             </div>
           </div>
         </div>
+
+        <div className="flex gap-3 px-6 py-5 border-t bg-gray-50/80">
+          <button
+            onClick={onClose}
+            className="flex-1 py-3 rounded-xl font-bold border border-gray-200 text-gray-500 hover:bg-white transition active:scale-[0.98]"
+          >
+            Batal
+          </button>
+          <button
+            onClick={() => onSave(form, isEdit)}
+            className="flex-1 py-3 rounded-xl font-bold text-white bg-[#008080] hover:brightness-95 transition active:scale-[0.98]"
+          >
+            {isEdit ? "Simpan Perubahan" : "Tambahkan Tiket"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ─── KOMPONEN UTAMA ───────────────────────────────────────────────────────────
+const KelolaTiket = () => {
+  const [tickets, setTickets] = useState(SEED);
+  const [search, setSearch] = useState("");
+
+  // State Modals
+  const [modalForm, setModalForm] = useState({
+    isOpen: false,
+    data: null,
+    isEdit: false,
+  });
+  const [toast, setToast] = useState(null);
+
+  const showToast = (msg) => {
+    setToast({ msg });
+    setTimeout(() => setToast(null), 3000);
+  };
+
+  const filteredTickets = tickets.filter((t) =>
+    t.title.toLowerCase().includes(search.toLowerCase()),
+  );
+
+  const handleSaveForm = (formData, isEdit) => {
+    if (isEdit) {
+      setTickets((prev) =>
+        prev.map((t) => (t.id === formData.id ? formData : t)),
+      );
+      showToast(`Tiket "${formData.title}" diperbarui`);
+    } else {
+      const newTicket = { ...formData, id: Date.now() };
+      setTickets((prev) => [newTicket, ...prev]);
+      showToast(`Tiket "${formData.title}" ditambahkan`);
+    }
+    setModalForm({ isOpen: false, data: null, isEdit: false });
+  };
+
+  const handleHapus = (id) => {
+    if (window.confirm("Yakin ingin menghapus tiket ini?")) {
+      setTickets((prev) => prev.filter((t) => t.id !== id));
+      showToast("Tiket berhasil dihapus");
+    }
+  };
+
+  // ─── UI HALAMAN UTAMA ───────────────────────────────────────────────────────
+  return (
+    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 min-h-screen">
+      {/* Toast Notification */}
+      {toast && (
+        <div className="fixed top-5 right-5 z-[60] flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl text-white text-sm font-bold bg-[#008080] animate-[slideIn_0.3s_ease-out]">
+          ✅ {toast.msg}
+        </div>
+      )}
+
+      {/* Header */}
+      <div className="px-6 pt-8 pb-5 border-b border-gray-100 bg-gray-50/30 rounded-t-2xl">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+          <div>
+            <h2 className="text-2xl font-extrabold text-gray-900">
+              Katalog Tiket
+            </h2>
+            <p className="text-sm font-medium text-gray-500 mt-1">
+              Kelola {tickets.length} jenis tiket masuk
+            </p>
+          </div>
+          <div className="flex gap-3 items-center">
+            <div className="relative">
+              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400">
+                🔍
+              </span>
+              <input
+                type="text"
+                placeholder="Cari tiket..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full sm:w-56 pl-10 pr-4 py-2.5 text-sm font-medium bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#008080]/20 focus:border-[#008080]"
+              />
+            </div>
+            <button
+              onClick={() =>
+                setModalForm({ isOpen: true, data: null, isEdit: false })
+              }
+              className="text-white px-5 py-2.5 rounded-xl text-sm font-bold bg-[#008080] hover:brightness-95 transition-all shadow-lg shadow-[#008080]/20"
+            >
+              + Tambah Tiket
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Table Data */}
+      <div className="p-6">
+        {filteredTickets.length === 0 ? (
+          <div className="text-center py-20 bg-gray-50/50 rounded-2xl border border-dashed border-gray-200">
+            <p className="text-lg font-bold text-gray-800">
+              Tiket tidak ditemukan
+            </p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto rounded-xl border border-gray-100 shadow-sm">
+            <table className="w-full text-left text-sm whitespace-nowrap">
+              <thead>
+                <tr className="bg-gray-50 border-b border-gray-100">
+                  <th className="px-5 py-4 text-[11px] font-extrabold text-gray-500 uppercase">
+                    Nama Tiket
+                  </th>
+                  <th className="px-5 py-4 text-[11px] font-extrabold text-gray-500 uppercase">
+                    Fasilitas
+                  </th>
+                  <th className="px-5 py-4 text-[11px] font-extrabold text-gray-500 uppercase">
+                    Harga
+                  </th>
+                  <th className="px-5 py-4 text-[11px] font-extrabold text-gray-500 uppercase text-center">
+                    Aksi
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-50">
+                {filteredTickets.map((t) => (
+                  <tr
+                    key={t.id}
+                    className="hover:bg-teal-50/30 transition-colors bg-white"
+                  >
+                    <td className="px-5 py-4">
+                      <div className="flex items-center gap-4">
+                        <img
+                          src={t.image.jpeg.sm}
+                          alt="thumb"
+                          className="w-12 h-12 rounded-xl object-cover border border-gray-100"
+                        />
+                        <div>
+                          <p className="font-bold text-gray-900 text-sm">
+                            {t.title}
+                          </p>
+                          <p className="text-xs font-medium text-gray-500 mt-0.5">
+                            📍 {t.location}
+                          </p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-5 py-4">
+                      <div className="flex gap-1.5 flex-wrap w-48">
+                        {t.facilities?.slice(0, 2).map((fac, idx) => (
+                          <span
+                            key={idx}
+                            className="bg-gray-100 text-gray-600 text-[10px] font-bold px-2 py-1 rounded-lg"
+                          >
+                            {fac}
+                          </span>
+                        ))}
+                        {t.facilities?.length > 2 && (
+                          <span className="bg-gray-100 text-gray-600 text-[10px] font-bold px-2 py-1 rounded-lg">
+                            +{t.facilities.length - 2}
+                          </span>
+                        )}
+                      </div>
+                    </td>
+                    <td className="px-5 py-4 font-black text-sm text-[#008080]">
+                      Rp {t.price.toLocaleString("id-ID")}
+                    </td>
+                    <td className="px-5 py-4">
+                      <div className="flex items-center justify-center gap-2">
+                        <button
+                          onClick={() =>
+                            setModalForm({
+                              isOpen: true,
+                              data: t,
+                              isEdit: true,
+                            })
+                          }
+                          className="w-8 h-8 rounded-lg flex justify-center items-center text-gray-400 hover:text-[#E88040] hover:bg-[#E8804010]"
+                        >
+                          ✏️
+                        </button>
+                        <button
+                          onClick={() => handleHapus(t.id)}
+                          className="w-8 h-8 rounded-lg flex justify-center items-center text-gray-400 hover:text-red-600 hover:bg-red-50"
+                        >
+                          🗑️
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* Render Modal */}
+      {modalForm.isOpen && (
+        <ModalForm
+          isEdit={modalForm.isEdit}
+          data={modalForm.data}
+          onClose={() =>
+            setModalForm({ isOpen: false, data: null, isEdit: false })
+          }
+          onSave={handleSaveForm}
+        />
       )}
     </div>
   );

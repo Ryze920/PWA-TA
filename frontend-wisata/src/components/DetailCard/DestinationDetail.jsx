@@ -23,7 +23,7 @@ const DestinationDetail = ({ data }) => {
           alt={data.image?.alt || data.title}
           className="w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/88 via-black/20 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
 
         <button
           onClick={() => navigate(-1)}
@@ -141,7 +141,7 @@ const DestinationDetail = ({ data }) => {
                 Kapasitas
               </p>
               <p className="text-[14px] font-extrabold text-gray-900 mt-0.5">
-                Maksimal Peserta
+                Maksimal Penumpang
               </p>
             </div>
           </div>
@@ -165,7 +165,17 @@ const DestinationDetail = ({ data }) => {
         )}
 
         {/* CTA */}
-        <button className="w-full bg-[#008080] text-white rounded-[18px] py-4 text-[14px] font-extrabold flex items-center justify-center gap-2 hover:bg-[#005f5f] transition-colors active:scale-[0.98]">
+        <button
+          onClick={() =>
+            navigate("/checkout", {
+              state: {
+                data,
+                type: "Destination",
+              },
+            })
+          }
+          className="w-full bg-[#008080] text-white rounded-[18px] py-4 text-[14px] font-extrabold flex items-center justify-center gap-2 hover:bg-[#005f5f] transition-colors active:scale-[0.98]"
+        >
           <svg
             className="w-4 h-4"
             fill="none"

@@ -43,9 +43,6 @@ const ProfilePage = () => {
             <h1 className="text-[20px] md:text-[24px] font-extrabold text-white leading-tight">
               {userData.name}
             </h1>
-            <p className="text-[12px] text-white/80 font-medium mt-1">
-              {userData.greeting}
-            </p>
           </div>
         </div>
       </div>
@@ -79,7 +76,7 @@ const ProfilePage = () => {
             <div>
               <p className="text-[10px] text-gray-400">Email</p>
               <p className="text-[14px] font-bold text-gray-900">
-                samsul@email.com
+                {userData.email}
               </p>
             </div>
           </div>
@@ -91,7 +88,9 @@ const ProfilePage = () => {
             </div>
             <div>
               <p className="text-[10px] text-gray-400">User ID</p>
-              <p className="text-[14px] font-bold text-gray-900">USR-001</p>
+              <p className="text-[14px] font-bold text-gray-900">
+                {userData.id}
+              </p>
             </div>
           </div>
         </div>

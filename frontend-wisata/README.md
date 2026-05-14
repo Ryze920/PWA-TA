@@ -29,10 +29,12 @@
 
 ### 🎫 Fitur Pemesanan
 
-- **Browse Tiket** - Lihat paket tiket yang tersedia
-- **Pesan Tiket** - Form pemesanan dengan validasi
-- **Generate QR Code** - QR code unik untuk setiap pemesanan
-- **Riwayat Pesanan** - Lihat semua pesanan Anda
+- **Browse Tiket & Destinasi** - Lihat paket tiket dan destinasi wisata yang tersedia
+- **Detail Page** - Informasi lengkap tiket/destinasi sebelum pesan
+- **Checkout** - Proses pemesanan dengan input quantity dan total harga
+- **Generate QR Code** - QR code unik untuk setiap pemesanan sukses
+- **Riwayat Pesanan** - Lihat semua pesanan Anda (user login)
+- **Order Tracking** - Email & simpan order otomatis
 
 ### 🗺️ Jelajahi Destinasi
 
@@ -59,6 +61,7 @@ TailwindCSS 3.4.17      → Utility-first CSS framework
 React Router 7.12.0     → Client-side routing
 Axios 1.13.2            → HTTP client untuk API calls
 React Icons 5.6.0       → SVG icon library (6000+ icons)
+qrcode.react 3.1.4      → QR code generation untuk tiket
 React QR Scanner 2.5.1  → QR code scanner dari kamera
 Vite PWA Plugin 1.2.0   → Progressive Web App support
 PostCSS 8.5.6           → CSS processing
@@ -247,10 +250,90 @@ import HomePage from "./Pages/HomePage";
 
 **Fungsi**: Lihat riwayat pemesanan tiket Anda
 
-- Daftar semua tiket yang dipesan
+- Daftar semua tiket yang dipesan (dari localStorage)
 - Filter berdasarkan status
 - Search berdasarkan nama
-- Detail tiket & QR code
+- Detail tiket & QR code untuk validasi
+- Hanya visible untuk user yang login
+
+---
+
+#### CheckoutPage.jsx
+
+**Fungsi**: Halaman pemesanan/pembayaran tiket
+
+```jsx
+import CheckoutPage from "./Pages/CheckoutPage";
+
+const { state } = useLocation();
+const data = state?.data; // Menerima data dari navigate state
+```
+
+**Features**:
+
+- ✅ Tampil data tiket/destinasi yang dipilih
+- ✅ Input quantity tiket dengan tombol +/−
+- ✅ Kalkulasi total harga otomatis
+- ✅ Check login user sebelum bayar
+- ✅ Simpan order ke localStorage sementara
+- ✅ Navigate ke `/success` setelah payment
+
+**Data Flow**:
+
+```jsx
+// Dari DestinationDetail / BannerDetail:
+navigate("/checkout", { state: { data } });
+
+// Di CheckoutPage:
+const { state } = useLocation();
+const data = state?.data;
+const [qty, setQty] = useState(1);
+const total = (data?.price || 0) * qty;
+```
+
+---
+
+#### SuccessPage.jsx
+
+**Fungsi**: Konfirmasi pemesanan sukses dengan QR code generation
+
+```jsx
+import SuccessPage from "./Pages/SuccessPage";
+import QRCode from "qrcode.react"; // QR code generation
+```
+
+**Features**:
+
+- ✅ Tampil order summary (judul, harga, qty)
+- ✅ Generate QR code unik dari order data (qrcode.react)
+- ✅ Jika user login: simpan ke riwayat pesanan di localStorage
+- ✅ Jika guest: form input email untuk kirim tiket
+- ✅ Tombol "Lihat Riwayat" atau "Download Tiket"
+- ✅ Share order via WhatsApp/Email (planned)
+
+**QR Code Generation**:
+
+```jsx
+<QRCode
+  value={JSON.stringify(order)}
+  size={256}
+  level="H"
+  includeMargin={true}
+  className="border rounded-lg"
+/>
+```
+
+**Order Data Structure**:
+
+```js
+const order = {
+  ...ticketData, // id, title, price, location, image, dll
+  qty: number, // Jumlah tiket yang dipesan
+  total: number, // Total harga (price * qty)
+  userId: string, // Email user (jika login)
+  createdAt: timestamp, // Waktu pemesanan
+};
+```
 
 ---
 
@@ -545,18 +628,37 @@ ProtectedRoute
 
 ### Public Routes (Tidak perlu login)
 
-| Path                | Komponen     | Deskripsi                    |
-| ------------------- | ------------ | ---------------------------- |
-| `/`                 | HomePage     | Halaman utama dengan banner  |
-| `/jelajahi`         | JelajahiPage | Jelajahi destinasi & kuliner |
-| `/pesanan`          | PesananPage  | Riwayat pesanan tiket Anda   |
-| `/detail/:type/:id` | DetailPage   | Detail halaman (ticket/dest) |
-| `/profile`          | ProfilePage  | Halaman profil user          |
+| Path                | Komponen     | Deskripsi                              |
+| ------------------- | ------------ | -------------------------------------- |
+| `/`                 | HomePage     | Halaman utama dengan banner            |
+| `/jelajahi`         | JelajahiPage | Jelajahi destinasi & kuliner           |
+| `/pesanan`          | PesananPage  | Riwayat pesanan tiket Anda             |
+| `/detail/:type/:id` | DetailPage   | Detail tiket/destinasi/banner/jelajah  |
+| `/checkout`         | CheckoutPage | Proses pemesanan (qty, total, payment) |
+| `/success`          | SuccessPage  | Konfirmasi pesanan + generate QR code  |
+| `/login`            | LoginPage    | Login user (untuk riwayat pesanan)     |
+| `/profile`          | ProfilePage  | Halaman profil user                    |
 
 **Dynamic Routes**:
 
 - `/detail/ticket/1` - Detail tiket dengan ID 1
 - `/detail/destination/2` - Detail destinasi dengan ID 2
+- `/detail/banner/1` - Detail banner/event dengan ID 1
+- `/detail/jelajah/1` - Detail tempat jelajah dengan ID 1
+
+**Booking Flow**:
+
+```
+Home/Jelajahi Page
+      ↓
+DetailPage (Destination/Banner/Jelajah)
+      ↓ (Klik "Pesan Sekarang")
+CheckoutPage (input qty, lihat total)
+      ↓ (Klik "Bayar Sekarang")
+SuccessPage (konfirmasi + generate QR code)
+      ↓ (Login: simpan ke riwayat, Guest: kirim email)
+PesananPage / Email dengan tiket
+```
 
 ### Admin Routes (Protected - Harus Login)
 
@@ -1141,6 +1243,92 @@ Ingin berkontribusi? Silakan:
 
 ---
 
-**Last Updated**: April 2026  
-**Version**: 1.1.0 - Data Structure Update  
-**Made with ❤️ using React 19.2 & TailwindCSS 3.4**
+## 🎟️ QR Code Generation di Success Page
+
+### Implementasi
+
+**Install**: `npm install qrcode.react`
+
+**Usage**:
+
+```jsx
+import { useEffect, useState } from "react";
+import QRCode from "qrcode.react";
+import { getCurrentUser } from "../utils/auth";
+
+const SuccessPage = () => {
+  const [order, setOrder] = useState(null);
+  const user = getCurrentUser();
+
+  useEffect(() => {
+    // Get order dari localStorage
+    const data = localStorage.getItem("pendingOrder");
+    if (data) setOrder(JSON.parse(data));
+  }, []);
+
+  return (
+    <div className="success-container">
+      <h1>Payment Success 🎉</h1>
+
+      {/* QR Code */}
+      {order && (
+        <QRCode
+          value={JSON.stringify(order)}
+          size={256}
+          level="H"
+          includeMargin={true}
+        />
+      )}
+
+      {/* Save to History (jika login) */}
+      {user && (
+        <button
+          onClick={() => {
+            const history = JSON.parse(localStorage.getItem("orders") || "[]");
+            history.push({
+              ...order,
+              userId: user.email,
+              createdAt: new Date(),
+            });
+            localStorage.setItem("orders", JSON.stringify(history));
+          }}
+        >
+          Lihat Riwayat
+        </button>
+      )}
+    </div>
+  );
+};
+```
+
+### Data dalam QR Code
+
+QR code berisi JSON object lengkap order:
+
+```json
+{
+  "id": 1,
+  "type": "ticket",
+  "title": "Paket Jeep Explore A",
+  "location": "Negeri Khayangan, Magelang",
+  "price": 350000,
+  "qty": 2,
+  "total": 700000,
+  "createdAt": "2026-05-05T10:30:00Z",
+  "userId": "user@email.com"
+}
+```
+
+### Fitur QR Code
+
+- ✅ Unique untuk setiap order
+- ✅ Bisa di-scan oleh admin dengan `React QR Scanner`
+- ✅ Size responsif (256px)
+- ✅ Error correction level tinggi (H)
+- ✅ Include margin untuk mudah di-scan
+
+---
+
+**Last Updated**: May 2026  
+**Version**: 1.2.0 - Booking Flow + QR Code Integration  
+**Made with ❤️ using React 19.2, TailwindCSS 3.4, & qrcode.react 3.1.4**

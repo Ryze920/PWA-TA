@@ -3,13 +3,18 @@
 export const eateriesData = [
   {
     id: 1,
-    name: "Kopi Senja Salatiga",
+    name: "Kopi Senja Khayangan",
+    lokasi: "Negeri Khayangan, Magelang",
+    contact: "081234567890",
+    SosialMedia: {
+      Instagram: "@kopisenjakhayangan",
+      Facebook: "Kopi Senja Khayangan",
+      tiktok: "@kopisenjakhayangan",
+    },
     category: "Cafe",
-    rating: 4.8,
     priceRange: "15k - 45k",
-    distance: "1.2 km",
     image: {
-      alt: "Kopi Senja Salatiga",
+      alt: "Kopi Senja Khayangan",
       webp: {
         sm: "https://images.unsplash.com/photo-1554118811-1e0d58224f24?q=80&auto=format&fit=crop&w=400&fm=webp",
         md: "https://images.unsplash.com/photo-1554118811-1e0d58224f24?q=80&auto=format&fit=crop&w=800&fm=webp",
@@ -27,6 +32,13 @@ export const eateriesData = [
   {
     id: 2,
     name: "Warung Sate Kelinci",
+    lokasi: "Negeri Khayangan, Magelang",
+    contact: "081234567890",
+    SosialMedia: {
+      Instagram: "@warungsat Kelinci",
+      Facebook: "Warung Sate Kelinci",
+      tiktok: "@warungsat Kelinci",
+    },
     category: "Kuliner Lokal",
     rating: 4.9,
     priceRange: "25k - 60k",

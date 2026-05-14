@@ -1,629 +1,342 @@
-# 🏖️ WisataKu - Aplikasi Pemesanan & Manajemen Tiket Wisata
+﻿# 🏖️ WisataKu - Aplikasi Pemesanan & Manajemen Tiket Wisata
 
-**WisataKu** adalah aplikasi web modern untuk pemesanan tiket wisata dan manajemen destinasi pariwisata. Aplikasi ini dirancang sebagai Progressive Web App (PWA) yang responsif dan offline-ready untuk pengalaman pengguna yang optimal.
+**WisataKu** adalah aplikasi web pariwisata yang terdiri dari frontend React PWA dan backend API Express + PostgreSQL. Aplikasi ini mendukung pemesanan tiket, QR code e-ticket, validasi tiket admin, serta halaman administrasi untuk mengelola konten aplikasi.
 
 ---
 
 ## 📋 Daftar Isi
 
+- [Ringkasan](#-ringkasan)
 - [Fitur Utama](#-fitur-utama)
-- [Tech Stack](#-tech-stack)
-- [Struktur Project](#-struktur-project)
+- [Arsitektur & Alur](#-arsitektur--alur)
+- [Struktur Folder](#-struktur-folder)
+- [Skema Data & Database](#-skema-data--database)
+- [API Endpoint](#-api-endpoint)
 - [Setup & Instalasi](#-setup--instalasi)
-- [Cara Menggunakan](#-cara-menggunakan)
-- [API Endpoints](#-api-endpoints)
-- [Panduan Pengembangan](#-panduan-pengembangan)
+- [Cara Menjalankan](#-cara-menjalankan)
+- [Catatan Pengembangan](#-catatan-pengembangan)
+- [Referensi Utama](#-referensi-utama)
+
+---
+
+## 📌 Ringkasan
+
+Proyek ini dibagi menjadi dua bagian utama:
+
+1. `frontend-wisata` : Aplikasi React + Vite yang menampilkan UI pengguna dan admin.
+2. `backend-wisata` : Server Express dengan database PostgreSQL untuk menyimpan tiket dan memvalidasi scan QR.
+
+Frontend menggunakan React Router untuk navigation, TailwindCSS untuk styling, dan dukungan PWA untuk pengalaman mobile yang lebih baik. Backend menggunakan Sequelize sebagai ORM untuk berinteraksi dengan PostgreSQL.
 
 ---
 
 ## ✨ Fitur Utama
 
-### 👥 Untuk Pengguna (Wisatawan)
+### Untuk Pengguna (Wisatawan)
 
-- **🎫 Pemesanan Tiket** - Pesan tiket wisata dengan mudah
-- **🏷️ Generate QR Code** - QR code otomatis untuk setiap pemesanan
-- **📱 Offline Ready** - Aplikasi berfungsi offline sebagai PWA
-- **🗺️ Jelajahi Destinasi** - Lihat daftar destinasi wisata dan kuliner lokal
-- **📝 Riwayat Pesanan** - Kelola dan lihat semua pesanan Anda
-- **📱 Mobile First** - Desain responsif untuk semua ukuran perangkat
-- **🎯 Search & Filter** - Cari destinasi berdasarkan kategori
-
-### 🔐 Untuk Admin
-
-- **📊 Dashboard Admin** - Monitor semua pemesanan dan tiket
-- **🔍 Scan QR Code** - Validasi tiket wisatawan dengan scan QR
-- **🎟️ Kelola Tiket** - Tambah, edit, hapus jenis tiket
-- **📰 Kelola Iklan & Banner** - Atur konten promosi
-- **✅ Validasi Tiket** - Ubah status tiket saat wisatawan check-in
-
----
-
-## 🛠️ Tech Stack
-
-### Frontend
-
-```
-React 19              → UI Framework modern
-Vite 7               → Build tool cepat
-TailwindCSS 3        → Styling & responsive design
-React Router 7       → Routing & navigation
-Axios 1.13           → HTTP client untuk API
-React Icons 5.6      → Icon library
-React QR Scanner 2.5 → Scanner QR code
-Vite PWA Plugin      → Progressive Web App support
-```
-
-### Backend
-
-```
-Node.js + Express 5      → Server & API framework
-PostgreSQL + Sequelize   → Database & ORM
-QRCode 1.5              → Generate QR code
-UUID 13                 → Generate unique ID
-CORS                    → Enable cross-origin requests
-Dotenv 17               → Environment variables
-Nodemon 3               → Development auto-restart
-```
-
----
-
-## 📁 Struktur Project
-
-```
-PROJEK INTI/
-├── frontend-wisata/          # 🎨 React App (PWA)
-│   ├── src/
-│   │   ├── Pages/            # Halaman utama aplikasi
-│   │   │   ├── HomePage.jsx        → Halaman home dengan banner & tiket
-│   │   │   ├── JelajahiPage.jsx    → Jelajahi destinasi wisata
-│   │   │   └── PesananPage.jsx     → Lihat riwayat pesanan
-│   │   ├── components/       # Komponen UI
-│   │   │   ├── User/               → Komponen user interface
-│   │   │   │   ├── Banner.jsx      → Slider banner promosi
-│   │   │   │   ├── TicketCard.jsx  → Kartu tiket paket
-│   │   │   │   ├── DestinationCard.jsx → Kartu destinasi
-│   │   │   │   ├── BottomNav.jsx   → Navigation mobile & desktop
-│   │   │   │   └── Banner.jsx      → Banner hero
-│   │   │   ├── Admin/              → Admin dashboard components
-│   │   │   │   ├── AdminDashboard.jsx   → Layout admin
-│   │   │   │   ├── DashboardHome.jsx    → Home admin
-│   │   │   │   ├── KelolaTiket.jsx      → Manage tiket
-│   │   │   │   ├── LapakIklan.jsx       → Manage lapak iklan
-│   │   │   │   ├── Iklan.jsx            → Manage iklan
-│   │   │   │   └── Banner.jsx           → Manage banner
-│   │   │   ├── AdminScan.jsx       → QR code scanner admin
-│   │   │   ├── OrderForm.jsx       → Form pemesanan tiket
-│   │   │   └── services/
-│   │   │       └── ResponsiveImage.jsx → Optimasi gambar responsive
-│   │   ├── routes/
-│   │   │   └── AppRoutes.jsx       → Routing utama aplikasi
-│   │   ├── data/                   # Data mock/static
-│   │   │   ├── datahome.js         → Data tiket & banner
-│   │   │   ├── jelajahidata.js     → Data destinasi & kuliner
-│   │   │   └── dataNav.js          → Data navigation
-│   │   ├── App.jsx                 # Root komponen
-│   │   ├── main.jsx                # Entry point
-│   │   ├── App.css & index.css      # Styling global
-│   │   └── assets/                 # Static assets
-│   ├── public/                     # Static files
-│   ├── package.json                # Dependencies npm
-│   ├── vite.config.js              # Konfigurasi Vite
-│   ├── tailwind.config.js          # Konfigurasi TailwindCSS
-│   ├── postcss.config.js           # Konfigurasi PostCSS
-│   └── README.md                   # Dokumentasi frontend
-│
-└── backend-wisata/          # 🔧 Node.js API Server
-    ├── config/
-    │   └── database.js              → Koneksi PostgreSQL + Sequelize
-    ├── controllers/
-    │   ├── ticketController.js      → Logika pemesanan tiket
-    │   └── adminController.js       → Logika validasi tiket admin
-    ├── models/
-    │   └── Ticket.js                → Schema tabel Ticket di DB
-    ├── routes/
-    │   └── apiRoutes.js             → Definisi endpoint API
-    ├── index.js                     # Entry point server
-    ├── package.json                 # Dependencies npm
-    └── .env                         # Environment variables (tidak di-commit)
-```
-
----
-
-## 🚀 Setup & Instalasi
-
-### Prerequisites (Requirement)
-
-- **Node.js** v16 atau lebih tinggi
-- **PostgreSQL** v12 atau lebih tinggi
-- **npm** atau **yarn** (package manager)
-- **Git** (untuk version control)
-
-### Langkah-langkah Setup
-
-#### 1️⃣ Clone Repository
-
-```bash
-git clone <repository-url>
-cd "PROJEK INTI"
-```
-
-#### 2️⃣ Setup Database PostgreSQL
-
-```bash
-# 1. Buka PostgreSQL terminal/pgAdmin
-# 2. Buat database baru
-CREATE DATABASE wisata_db;
-
-# 3. (Opsional) Buat user khusus
-CREATE USER wisata_user WITH PASSWORD 'password_anda';
-ALTER ROLE wisata_user WITH CREATEDB;
-```
-
-#### 3️⃣ Setup Backend
-
-```bash
-cd backend-wisata
-
-# Install dependencies
-npm install
-
-# Buat file .env
-# Isi dengan konfigurasi database Anda:
-# DB_HOST=localhost
-# DB_PORT=5432
-# DB_NAME=wisata_db
-# DB_USER=postgres (atau wisata_user)
-# DB_PASSWORD=password_anda
-# NODE_ENV=development
-# PORT=5000
-
-# Jalankan server (dengan auto-restart)
-npm start
-# Server akan berjalan di http://localhost:5000
-```
-
-#### 4️⃣ Setup Frontend
-
-```bash
-cd frontend-wisata
-
-# Install dependencies
-npm install
-
-# Jalankan dev server
-npm run dev
-# Aplikasi akan berjalan di http://localhost:5173
-
-# Build untuk production
-npm run build
-# Hasil build ada di folder 'dist/'
-
-# Preview build
-npm run preview
-
-# Lint code
-npm run lint
-```
-
----
-
-## 💻 Cara Menggunakan
-
-### Untuk Pengguna Wisatawan
-
-#### 🏠 Halaman Home
-
-1. Buka aplikasi di browser atau install sebagai PWA
-2. Lihat **Banner promosi** yang berisi event terbaru
-3. Scroll untuk melihat **Tiket Paket** tersedia
-4. Lihat **Destinasi Lain** dengan rating dan harga
-
-#### 🎫 Pesan Tiket
-
-1. Klik tombol "Detail" pada kartu tiket
-2. Isi form pesanan (nama, email, jenis tiket, tanggal kunjung)
-3. Sistem akan generate **QR Code** unik untuk Anda
-4. Simpan/screenshot QR code untuk keperluan validasi
-
-#### 🗺️ Jelajahi Destinasi
-
-1. Navigasi ke halaman "Jelajah"
-2. Lihat daftar destinasi wisata & kuliner
-3. Filter berdasarkan kategori (Cafe, Kuliner Lokal, Dessert, dll)
-4. Klik "Detail" untuk informasi lebih lengkap
-
-#### 📝 Lihat Pesanan
-
-1. Navigasi ke halaman "Pesanan"
-2. Lihat semua tiket yang sudah Anda pesan
-3. Lihat status tiket (PAID, USED, EXPIRED, dll)
-4. Download atau share QR code Anda
+- Pemesanan tiket wisata
+- Halaman detail tiket dan destinasi
+- Checkout dengan jumlah tiket dan total otomatis
+- Halaman sukses pembayaran dengan pilihan simpan riwayat
+- Riwayat pesanan disimpan di `localStorage`
+- Generate QR ticket untuk setiap pesanan
+- Halaman profil dan login/user flow sederhana
+- Navigasi mobile-friendly dengan bottom navigation
 
 ### Untuk Admin
 
-#### 📊 Akses Dashboard Admin
+- Login admin sederhana menggunakan `localStorage`
+- Dashboard admin untuk mengelola halaman
+- Scan QR code untuk validasi tiket
+- Halaman kelola tiket, destinasi, banner, dan jelajah
+- Proteksi route admin dengan `ProtectedRoute`
 
-1. Login ke `/admin` (akses default terbuka, perlu implementasi auth)
-2. Lihat ringkasan data pemesanan
+### Backend
 
-#### 🔍 Validasi Tiket dengan QR Scanner
-
-1. Navigasi ke `/admin/scan`
-2. Berikan akses kamera ke browser
-3. Arahkan kamera ke QR code wisatawan
-4. Sistem otomatis validasi dan ubah status tiket menjadi USED
-
-#### 🎟️ Kelola Tiket
-
-1. Navigasi ke `/admin/tiket`
-2. Lihat daftar semua tiket yang terjual
-3. Tambah jenis tiket baru
-4. Edit atau hapus tiket sesuai kebutuhan
-
-#### 📰 Kelola Konten
-
-- **Banner**: `/admin/banner` → Edit banner promosi
-- **Iklan**: `/admin/iklan` → Kelola iklan di aplikasi
-- **Lapak Iklan**: `/admin/lapak` → Manage vendor/merchant
+- Endpoint REST API untuk membuat order tiket
+- Endpoint REST API untuk validasi scan QR ticket
+- Generate string QR unik dan gambar QR Base64
+- Simpan data tiket ke PostgreSQL
+- Validasi status tiket dan tanggal kunjungan
 
 ---
 
-## 🔌 API Endpoints
+## 🏗️ Arsitektur & Alur
 
-### Base URL
+### Bagian-bagian utama
+
+- Frontend React: `frontend-wisata`
+- Backend Express: `backend-wisata`
+- Database PostgreSQL: `backend-wisata/config/database.js`
+- Model Ticket: `backend-wisata/models/Ticket.js`
+
+### Alur Umum
 
 ```
-http://localhost:5000/api
+[User] --(akses UI)--> Frontend React
+    |                        |
+    |--(POST /api/order)--> Backend Express
+    |                        |
+    |<-(QR + order data)--- Backend
+    |                        |
+    |--(simpan localStorage)--> Browser
+    |
+    +--(scan QR oleh Admin)--> Frontend Admin
+                             |
+    |--(POST /api/scan)-----> Backend Express
+                             |
+                             +-> Database validate ticket
 ```
 
-### 📮 Endpoints
+### Alur Pesanan Pengguna
 
-#### 1. POST `/order` - Pesan Tiket
+1. User pilih tiket di halaman `Home` atau `Detail`.
+2. Arahkan ke `CheckoutPage`.
+3. Simpan order sementara ke `localStorage`.
+4. Tampilkan halaman `SuccessPage`.
+5. Jika user login, simpan order ke riwayat lokal.
 
-Untuk wisatawan membuat pemesanan tiket baru.
+### Alur Validasi Admin
 
-**Request:**
+1. Admin login ke `/admin/login`.
+2. Buka halaman `/admin/scan`.
+3. Scan QR code tiket.
+4. Kirim `qrString` ke backend.
+5. Backend validasi ticket dan update status menjadi `USED`.
 
-```json
-{
-  "guestName": "John Doe",
-  "email": "john@example.com",
-  "ticketType": "Tiket Reguler",
-  "visitDate": "2026-12-20"
-}
+---
+
+## 📁 Struktur Folder
+
 ```
-
-**Response (201 Created):**
-
-```json
-{
-  "message": "Pembelian Berhasil",
-  "data": {
-    "ticketId": "550e8400-e29b-41d4-a716-446655440000",
-    "guestName": "John Doe",
-    "qrCodeImage": "data:image/png;base64,...",
-    "qrCodeString": "Tiket Reguler-550e8400-e29b-41d4-a716-446655440000",
-    "status": "PAID",
-    "visitDate": "2026-12-20"
-  }
-}
-```
-
-#### 2. POST `/scan` - Validasi Tiket Admin
-
-Untuk admin memvalidasi tiket dengan QR code.
-
-**Request:**
-
-```json
-{
-  "qrCodeString": "Tiket Reguler-550e8400-e29b-41d4-a716-446655440000"
-}
-```
-
-**Response (200 OK):**
-
-```json
-{
-  "message": "Tiket Sah",
-  "data": {
-    "ticketId": "550e8400-e29b-41d4-a716-446655440000",
-    "guestName": "John Doe",
-    "ticketType": "Tiket Reguler",
-    "visitDate": "2026-12-20",
-    "status": "USED"
-  }
-}
+PROJEK INTI/
+├── backend-wisata/          # Backend server Express + PostgreSQL
+│   ├── config/
+│   │   └── database.js          # Setup koneksi database Sequelize
+│   ├── controllers/
+│   │   ├── ticketController.js  # Logika order tiket
+│   │   └── adminController.js   # Logika validasi QR scan
+│   ├── models/
+│   │   └── Ticket.js            # Model Sequelize Ticket
+│   ├── routes/
+│   │   └── apiRoutes.js         # Route API /api/order & /api/scan
+│   ├── index.js                 # Entry point server
+│   ├── package.json             # Dependency backend
+│   └── .env                     # Environment variable backend
+│
+└── frontend-wisata/         # Frontend React App
+    ├── src/
+    │   ├── Pages/               # Halaman aplikasi
+    │   │   ├── HomePage.jsx
+    │   │   ├── JelajahiPage.jsx
+    │   │   ├── PesananPage.jsx
+    │   │   ├── DetailPage.jsx
+    │   │   ├── CheckoutPage.jsx
+    │   │   ├── SuccessPage.jsx
+    │   │   ├── OrderDetailPage.jsx
+    │   │   ├── LoginPage.jsx
+    │   │   ├── RegisterPage.jsx
+    │   │   └── Admin/AdminLoginPage.jsx
+    │   ├── components/           # Komponen UI reusable
+    │   │   ├── User/
+    │   │   ├── Admin/
+    │   │   ├── AdminScan.jsx
+    │   │   ├── OrderForm.jsx
+    │   │   └── services/
+    │   ├── data/                 # Data mock & konten statis
+    │   ├── routes/AppRoutes.jsx  # Routing aplikasi
+    │   ├── utils/auth.js         # Simulasi auth dan localStorage
+    │   ├── App.jsx
+    │   ├── main.jsx
+    │   ├── App.css
+    │   └── index.css
+    ├── public/                  # Static assets & manifest
+    ├── package.json
+    ├── vite.config.js
+    ├── tailwind.config.js
+    ├── postcss.config.js
+    ├── eslint.config.js
+    └── README.md
 ```
 
 ---
 
-## 🔧 Panduan Pengembangan
+## 🧠 Skema Data & Database
 
-### Menambah Halaman Baru
+### Model Ticket (`backend-wisata/models/Ticket.js`)
 
-1. **Buat komponen di `src/Pages/`:**
+- `id`: UUID, primary key
+- `guestName`: string, nama pemesan
+- `email`: string, email pemesan
+- `ticketType`: string, tipe tiket
+- `visitDate`: DATEONLY, tanggal kunjungan
+- `status`: ENUM(`PENDING`, `PAID`, `USED`)
+- `qrCodeString`: text, string unik QR
 
-   ```jsx
-   // src/Pages/NewPage.jsx
-   const NewPage = () => {
-     return (
-       <div className="min-h-screen bg-[#f6f7f9]">
-         <h1>Halaman Baru</h1>
-       </div>
-     );
-   };
-   export default NewPage;
-   ```
+### Penjelasan Status Ticket
 
-2. **Daftarkan route di `src/routes/AppRoutes.jsx`:**
+- `PENDING` : tiket belum dibayar atau proses belum selesai
+- `PAID`    : tiket sudah dibayar
+- `USED`    : tiket sudah dipakai di gate masuk
 
-   ```jsx
-   <Route path="/newpage" element={<NewPage />} />
-   ```
+### Skema Validasi QR
 
-3. **Tambah navigasi di `src/data/dataNav.js`:**
-   ```js
-   {
-     name: "New Page",
-     icon: FiNewIcon,
-     path: "/newpage",
-   }
-   ```
+1. Admin scan QR dan kirim `qrString` ke backend.
+2. Backend cari tiket dengan `qrCodeString`.
+3. Jika tiket tidak ditemukan, return 404.
+4. Jika tanggal kunjungan salah, return 400.
+5. Jika status `USED`, return 400.
+6. Jika valid, update status ke `USED`.
 
-### Menambah Komponen UI
+---
 
-1. Buat file di `src/components/User/` atau `src/components/Admin/`
-2. Gunakan **TailwindCSS** untuk styling
-3. Gunakan **ResponsiveImage** untuk optimasi gambar
-4. Impor di komponen induk yang membutuhkan
+## 🌐 API Endpoint
 
-### Styling dengan TailwindCSS
+### `POST /api/order`
 
-Aplikasi menggunakan **custom colors** yang sudah dikonfigurasi:
+- Fungsi: Buat pesanan baru dan generate data QR.
+- Request body:
+  - `guestName`
+  - `email`
+  - `ticketType`
+  - `visitDate`
+- Response:
+  - `ticketId`
+  - `guestName`
+  - `qrCodeImage`
+  - `qrCodeString`
+  - `status`
+  - `visitDate`
 
-```js
-// tailwind.config.js
-colors: {
-  brand: {
-    dark: "#1a1a2e",      // Navy gelap
-    purple: "#6c63ff",     // Purple
-    gold: "#ffb654",       // Gold/Kuning
-    pink: "#ff6b9d",       // Pink
-    bg: "#f0ebe3",         // Cream background
-  },
-}
+### `POST /api/scan`
+
+- Fungsi: Validasi tiket dari QR scan.
+- Request body:
+  - `qrString`
+- Response:
+  - `message`
+  - `guest` (jika sukses)
+
+---
+
+## ⚙️ Setup & Instalasi
+
+### A. Setup Backend
+
+1. Buka terminal:
+
+```bash
+cd backend-wisata
+npm install
 ```
 
-**Contoh penggunaan:**
-
-```jsx
-<button className="bg-[#008080] text-white px-4 py-2 rounded-lg hover:bg-[#005f5f] transition-colors">
-  Pesan Sekarang
-</button>
-```
-
-### Responsive Image Optimization
-
-Gunakan komponen **ResponsiveImage** untuk loading gambar yang optimal:
-
-```jsx
-<ResponsiveImage
-  imageSet={data.image}
-  alt="Deskripsi gambar"
-  className="w-full h-auto rounded-lg"
-/>
-```
-
-Komponen ini otomatis:
-
-- ✅ Menyajikan format WebP untuk browser modern
-- ✅ Fallback ke JPEG untuk browser lama
-- ✅ Lazy loading gambar
-- ✅ Responsive sizes
-
-### Koneksi dengan API Backend
-
-Gunakan **Axios** untuk fetch data:
-
-```jsx
-import axios from "axios";
-
-const API_URL = "http://localhost:5000/api";
-
-// POST order tiket
-const orderTicket = async (ticketData) => {
-  const response = await axios.post(`${API_URL}/order`, ticketData);
-  return response.data;
-};
-
-// POST scan QR code
-const scanTicket = async (qrCodeString) => {
-  const response = await axios.post(`${API_URL}/scan`, {
-    qrCodeString: qrCodeString,
-  });
-  return response.data;
-};
-```
-
-### Environment Variables
-
-**Backend (.env):**
+2. Buat file `.env`:
 
 ```env
 DB_HOST=localhost
 DB_PORT=5432
 DB_NAME=wisata_db
 DB_USER=postgres
-DB_PASSWORD=your_password
+DB_PASSWORD=your_postgres_password
 NODE_ENV=development
 PORT=5000
 ```
 
-**Frontend (.env.local atau hardcode di code):**
+3. Jalankan backend:
+
+```bash
+npm start
+```
+
+Backend akan berjalan di `http://localhost:5000`.
+
+### B. Setup Frontend
+
+1. Buka terminal baru:
+
+```bash
+cd frontend-wisata
+npm install
+```
+
+2. (Opsional) Buat file `.env.local` untuk URL API:
 
 ```env
 VITE_API_URL=http://localhost:5000/api
 ```
 
----
+3. Jalankan frontend:
 
-## 🎨 Design System
+```bash
+npm run dev
+```
 
-### Warna Brand
-
-- **Teal (Primary)**: `#008080` - CTA buttons, active states
-- **Cream (Background)**: `#f0ebe3` - Page background
-- **Navy (Dark)**: `#1a1a2e` - Text utama
-- **Gold**: `#ffb654` - Highlights, special badges
-- **Pink**: `#ff6b9d` - Accent colors
-
-### Typography
-
-- **Display Font**: Syne (bold, headings)
-- **Body Font**: DM Sans (regular, body text)
-- **Fallback**: System sans-serif
-
-### Spacing & Border Radius
-
-- **Button Border Radius**: `rounded-xl` hingga `rounded-3xl`
-- **Card Border Radius**: `rounded-[20px]`
-- **General**: Tailwind spacing scale (px-4, py-2, gap-3, dll)
+Frontend akan berjalan di `http://localhost:5173`.
 
 ---
 
-## 📱 Progressive Web App (PWA)
+## ▶️ Cara Menjalankan
 
-Aplikasi sudah dikonfigurasi sebagai PWA dengan **vite-plugin-pwa**:
+### Backend
 
-### Fitur PWA
+```bash
+cd backend-wisata
+npm start
+```
 
-✅ **Installable** - Dapat diinstall di home screen  
-✅ **Offline Ready** - Berfungsi tanpa koneksi internet  
-✅ **Fast Loading** - Service worker untuk caching  
-✅ **App Shell** - Seperti aplikasi native
+### Frontend
 
-### Install PWA
+```bash
+cd frontend-wisata
+npm run dev
+```
 
-1. Buka aplikasi di browser
-2. Klik icon "Install" (biasanya di address bar)
-3. Pilih "Install App" dan follow instruksi
-4. Aplikasi akan tersedia di home screen seperti aplikasi native
+### Build Frontend
 
----
+```bash
+cd frontend-wisata
+npm run build
+```
 
-## 🐛 Troubleshooting
+### Lint Frontend
 
-### Frontend tidak bisa akses Backend API
-
-**Solusi:**
-
-- ✅ Pastikan backend server sudah berjalan (`npm start` di backend-wisata)
-- ✅ Cek PORT backend (default: 5000)
-- ✅ Pastikan CORS sudah dikonfigurasi di backend
-
-### Database Connection Error
-
-**Solusi:**
-
-- ✅ Cek PostgreSQL service sudah running
-- ✅ Verifikasi credentials di file `.env`
-- ✅ Pastikan database `wisata_db` sudah dibuat
-- ✅ Restart server backend
-
-### Gambar tidak load
-
-**Solusi:**
-
-- ✅ Cek URL gambar di data files
-- ✅ Verifikasi koneksi internet
-- ✅ Browser mungkin memblok CORS (check console)
-
-### QR Code Scanner tidak bekerja
-
-**Solusi:**
-
-- ✅ Berikan permission akses kamera ke browser
-- ✅ Gunakan HTTPS atau localhost (requirement browser)
-- ✅ Clear cache browser dan refresh
+```bash
+cd frontend-wisata
+npm run lint
+```
 
 ---
 
-## 📖 Dokumentasi Tambahan
+## 🧩 Catatan Pengembangan
 
-- **Frontend**: Lihat [frontend-wisata/README.md](./frontend-wisata/README.md)
-- **Backend**: Lihat [backend-wisata/README.md](./backend-wisata/README.md) (jika ada)
-- **TailwindCSS**: https://tailwindcss.com/docs
-- **React Router**: https://reactrouter.com/
-- **Sequelize ORM**: https://sequelize.org/docs/
-
----
-
-## 🤝 Kontribusi
-
-Untuk berkontribusi pada project:
-
-1. Fork repository
-2. Buat branch feature (`git checkout -b feature/AmazingFeature`)
-3. Commit changes (`git commit -m 'Add AmazingFeature'`)
-4. Push ke branch (`git push origin feature/AmazingFeature`)
-5. Open Pull Request
-
-### Coding Standards
-
-- Gunakan **ESLint** untuk consistency (`npm run lint`)
-- Follow **Airbnb JavaScript Style Guide**
-- Comments dalam Bahasa Indonesia jika perlu
-- Commit message yang jelas dan deskriptif
+- Frontend saat ini menggunakan `localStorage` untuk menyimpan sesi user, order, dan data riwayat.
+- Backend sudah menyediakan API `POST /api/order` dan `POST /api/scan`, namun integrasi penuh antar frontend-backend dapat ditingkatkan di masa depan.
+- Admin auth bersifat sederhana dan cocok untuk prototype; sebaiknya diganti dengan autentikasi nyata di produksi.
+- Tambahkan validasi form yang lebih ketat di frontend untuk input checkout dan pendaftaran.
+- Pertimbangkan menambahkan migrasi Sequelize untuk manajemen schema database.
 
 ---
 
-## 📄 Lisensi
+## 📚 Referensi Utama
 
-Project ini menggunakan lisensi **ISC**. Lihat file LICENSE untuk detail.
-
----
-
-## 👤 Author
-
-Project ini merupakan Tugas Akhir (TA) untuk sistem pemesanan dan manajemen tiket wisata.
-
-**Dibuat dengan ❤️ oleh Tim Pengembang**
+- `frontend-wisata/src/routes/AppRoutes.jsx` — Daftar routing user dan admin
+- `frontend-wisata/src/utils/auth.js` — Simulasi login, register, dan session
+- `backend-wisata/models/Ticket.js` — Schema model tiket
+- `backend-wisata/controllers/ticketController.js` — Logika pembuatan order tiket
+- `backend-wisata/controllers/adminController.js` — Logika validasi QR scan
+- `backend-wisata/routes/apiRoutes.js` — Route API endpoint
 
 ---
 
-## 📞 Support
+## ✅ Kesimpulan
 
-Jika ada pertanyaan atau issue:
+README ini kini menjelaskan secara jelas:
 
-- 💬 Buat issue di GitHub
-- 📧 Hubungi via email
-- 💡 Diskusi di GitHub Discussions
+- fitur utama aplikasi
+- struktur folder frontend dan backend
+- alur pengguna dan admin
+- skema database tiket
+- API endpoint yang tersedia
+- cara setup dan menjalankan project
 
----
-
-## 🗓️ Changelog
-
-### v1.0.0 (Current)
-
-- ✅ Fitur pemesanan tiket dengan QR code generation
-- ✅ Dashboard admin dengan QR code scanner
-- ✅ Halaman jelajahi destinasi dan kuliner
-- ✅ Responsive design mobile-first
-- ✅ PWA support (offline ready)
-- ✅ Optimasi gambar responsive
-
-### Planned Features 🔜
-
-- 🔐 Implementasi authentication (Login/Register)
-- 💳 Integrasi payment gateway (Midtrans/Xendit)
-- 📧 Email notification untuk pesanan
-- 🗺️ Maps integration untuk lokasi destinasi
-- ⭐ Review & rating sistem
-- 🔔 Push notifications (PWA)
-
----
-
-**Last Updated**: April 2026  
-**Version**: 1.0.0  
-**Status**: 🟢 Stable
+Dokumentasi ini dibuat agar developer baru atau pengguna dapat memahami arsitektur dan komponen WisataKu dengan cepat.

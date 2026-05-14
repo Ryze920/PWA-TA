@@ -1,4 +1,5 @@
-const Ticket = require("../models/Ticket");
+// src/controllers/adminController.js
+// const Ticket = require("../models/Ticket");
 
 exports.validateTicket = async (req, res) => {
   try {
@@ -40,4 +41,13 @@ exports.validateTicket = async (req, res) => {
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
+};
+
+// endpoint dashboard admin
+exports.dashboard = async (req, res) => {
+  res.json({
+    success: true,
+    message: "Selamat datang Admin Ganteng  😎🚀",
+    user: req.user,
+  });
 };

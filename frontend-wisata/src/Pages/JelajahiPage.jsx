@@ -1,8 +1,22 @@
 // src/Pages/JelajahiPage.jsx
 import { eateriesData } from "../data/jelajahidata";
 import ResponsiveImage from "../components/services/ResponsiveImage";
+import { useNavigate } from "react-router-dom";
+import SkeletonCard from "../components/services/SkeletonCard";
+import LoadingScreen from "../components/services/LoadingScreen";
+import { useState, useEffect } from "react";
 
 const JelajahiPage = () => {
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(true);
+  // --- 2. EFEK LOADING Skeleton  ---
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setLoading(false);
+    }, 800);
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
     <div className="min-h-screen bg-[#f6f7f9] font-[Plus_Jakarta_Sans] pb-28 md:pl-60">
       {/* HEADER */}
@@ -26,16 +40,20 @@ const JelajahiPage = () => {
       <div className="px-4 -mt-10 relative z-10 md:px-8 lg:px-12">
         {/* MOBILE: vertical scroll cards */}
         <div className="flex flex-col gap-4 md:hidden">
-          {eateriesData.map((place) => (
-            <MobileCard key={place.id} place={place} />
-          ))}
+          {loading
+            ? Array.from({ length: 3 }).map((_, i) => <SkeletonCard key={i} />)
+            : eateriesData.map((place) => (
+                <MobileCard key={place.id} place={place} navigate={navigate} />
+              ))}
         </div>
 
         {/* DESKTOP: grid */}
         <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {eateriesData.map((place) => (
-            <DesktopCard key={place.id} place={place} />
-          ))}
+          {loading
+            ? Array.from({ length: 3 }).map((_, i) => <SkeletonCard key={i} />)
+            : eateriesData.map((place) => (
+                <DesktopCard key={place.id} place={place} navigate={navigate} />
+              ))}
         </div>
       </div>
     </div>
@@ -43,8 +61,11 @@ const JelajahiPage = () => {
 };
 
 /* ---- MOBILE CARD ---- */
-const MobileCard = ({ place }) => (
-  <div className="bg-white rounded-[20px] overflow-hidden border border-black/[0.06] flex gap-3 p-3 active:scale-[0.98] transition-transform cursor-pointer">
+const MobileCard = ({ place, navigate }) => (
+  <div
+    className="bg-white rounded-[20px] overflow-hidden border border-black/[0.06] flex gap-3 p-3 active:scale-[0.98] transition-transform cursor-pointer"
+    onClick={() => navigate(`/detail/jelajah/${place.id}`)}
+  >
     <div className="w-[90px] h-[90px] rounded-2xl overflow-hidden flex-shrink-0">
       <ResponsiveImage
         imageSet={place.image}
@@ -65,7 +86,10 @@ const MobileCard = ({ place }) => (
         <span className="text-[10px] font-bold text-[#008080] bg-[#e0f2f1] px-2 py-1 rounded-lg">
           {place.category}
         </span>
-        <button className="bg-[#008080] text-white text-[10px] font-bold px-3 py-1.5 rounded-xl">
+        <button
+          className="bg-[#008080] text-white text-[10px] font-bold px-3 py-1.5 rounded-xl"
+          onClick={() => navigate(`/detail/jelajah/${place.id}`)}
+        >
           Detail →
         </button>
       </div>
@@ -74,7 +98,7 @@ const MobileCard = ({ place }) => (
 );
 
 /* ---- DESKTOP CARD ---- */
-const DesktopCard = ({ place }) => (
+const DesktopCard = ({ place, navigate }) => (
   <div className="bg-white rounded-[20px] overflow-hidden border border-black/[0.06] cursor-pointer group hover:shadow-lg hover:shadow-teal-100 transition-all duration-300">
     <div className="h-48 overflow-hidden relative">
       <ResponsiveImage
@@ -94,7 +118,10 @@ const DesktopCard = ({ place }) => (
       <p className="text-[12px] text-gray-400 mt-1 line-clamp-2 leading-relaxed">
         {place.desc}
       </p>
-      <button className="mt-4 w-full bg-[#008080] text-white text-[12px] font-bold py-2.5 rounded-2xl hover:bg-[#005f5f] transition-colors">
+      <button
+        className="mt-4 w-full bg-[#008080] text-white text-[12px] font-bold py-2.5 rounded-2xl hover:bg-[#005f5f] transition-colors"
+        onClick={() => navigate(`/detail/jelajah/${place.id}`)}
+      >
         Detail →
       </button>
     </div>

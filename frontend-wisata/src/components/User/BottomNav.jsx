@@ -1,6 +1,9 @@
 import { navItems } from "../../data/dataNav";
 import { useLocation, useNavigate } from "react-router-dom";
 import { userData } from "../../data/datahome";
+import ResponsiveImage from "../services/ResponsiveImage";
+import DefaultAvatar from "../../Image/Default-Avatar.png";
+import khayanganLogo from "../../../public/pwa-192x192.png";
 
 const BottomNav = () => {
   const location = useLocation();
@@ -39,25 +42,14 @@ const BottomNav = () => {
         <div className="px-4 pt-6 pb-5 border-b border-black/[0.07]">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-[12px] bg-[#008080] flex items-center justify-center flex-shrink-0">
-              <svg
-                className="w-[18px] h-[18px] text-white"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                viewBox="0 0 24 24"
-              >
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                <circle cx="12" cy="10" r="3" />
-              </svg>
+              <img src={khayanganLogo} alt="Khayangan Logo" />
             </div>
             <div>
               <p className="text-[16px] font-extrabold text-[#008080] leading-tight">
-                WisataKu
+                NK
               </p>
               <p className="text-[10px] text-gray-400 font-medium">
-                Jelajahi Indonesia
+                Negeri Khayangan
               </p>
             </div>
           </div>
@@ -100,16 +92,23 @@ const BottomNav = () => {
         </nav>
 
         {/* User profile at bottom */}
-        <div className="px-3 pb-5 pt-3 border-t border-black/[0.07]">
+        <div
+          className="px-3 pb-5 pt-3 border-t border-black/[0.07]"
+          onClick={() => navigate("/profile")}
+        >
           <div className="flex items-center gap-2.5 px-3 py-2.5 rounded-[14px] bg-[#f6f7f9] cursor-pointer hover:bg-[#e0f2f1] transition-colors">
             <div className="w-8 h-8 rounded-[10px] bg-[#e0f2f1] flex items-center justify-center text-sm flex-shrink-0">
-              🧑
+              <ResponsiveImage
+                imageSet={userData?.avatar || DefaultAvatar}
+                alt={userData?.alt || "Avatar"}
+                className="w-full h-full rounded-[10px] object-cover"
+              />
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-[12px] font-bold text-gray-800 truncate">
                 {!userData?.name ? "Guest" : userData.name}
               </p>
-              <p className="text-[10px] text-gray-400">Member</p>
+              <p className="text-[10px] text-gray-400">Khayangan Guest</p>
             </div>
             <svg
               className="w-3.5 h-3.5 text-gray-400 flex-shrink-0"

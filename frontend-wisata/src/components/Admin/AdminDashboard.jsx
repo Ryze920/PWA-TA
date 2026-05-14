@@ -10,8 +10,8 @@ const AdminDashboard = ({ children }) => {
     { name: "Dashboard", path: "/admin", icon: "📊" },
     { name: "Scan Tiket", path: "/admin/scan", icon: "📷" },
     { name: "Kelola Tiket", path: "/admin/tiket", icon: "🎟️" },
-    { name: "Lapak Iklan", path: "/admin/lapak", icon: "🏪" },
-    { name: "Iklan", path: "/admin/iklan", icon: "📢" },
+    { name: "Kelola Destinasi", path: "/admin/destinasi", icon: "🏪" },
+    { name: "Kelola Jelajahi", path: "/admin/jelajahi", icon: "📢" },
     { name: "Banner", path: "/admin/banner", icon: "🖼️" },
   ];
 

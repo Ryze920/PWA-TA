@@ -1,24 +1,33 @@
 // src/routes/AppRoutes.jsx
-import { Routes, Route, Outlet, Navigate } from "react-router-dom";
+import { Routes, Route, Outlet, Navigate, useLocation } from "react-router-dom";
 
 // --- KOMPONEN TAMBAHAN ---
 import BottomNav from "../components/User/BottomNav"; // Pastikan import BottomNav di sini!
 
-// --- PUBLIC ---
+// --- PUBLIC USER ---
 import HomePage from "../Pages/HomePage";
 import PesananPage from "../Pages/PesananPage";
 import JelajahiPage from "../Pages/JelajahiPage";
 import DetailPage from "../Pages/DetailPage";
 import ProfilePage from "../Pages/ProfilePage";
 
+// -- AUTH USER --
+import { getCurrentUser, getAdmin } from "../utils/auth";
+import LoginPage from "../Pages/LoginPage";
+import RegisterPage from "../Pages/RegisterPage";
+// --- Checkout & Success (setelah booking) ---
+import CheckoutPage from "../Pages/CheckoutPage";
+import SuccessPage from "../Pages/SuccessPage";
+import OrderDetailPage from "../Pages/OrderDetailPage";
 // --- ADMIN ---
+import AdminLoginPage from "../Pages/admin/AdminLoginPage";
 import AdminDashboard from "../components/Admin/AdminDashboard";
 import AdminScan from "../components/AdminScan";
 import DashboardHome from "../components/Admin/DashboardHome";
 import KelolaTiket from "../components/Admin/KelolaTiket";
-import LapakIklan from "../components/Admin/LapakIklan";
-import Iklan from "../components/Admin/Iklan";
+import KelolaDestinasi from "../components/Admin/KelolaDestinasi";
 import Banner from "../components/Admin/Banner";
+import KelolaJelajahi from "../components/Admin/KelolaJelajahi";
 
 // ==========================================
 // 1. LAYOUT PUBLIK (Khusus User)
@@ -37,15 +46,28 @@ const PublicLayout = () => {
   );
 };
 
+//  ========================================
+//     Auto Login Jika Profile Terdeteksi
+//  ========================================
+const UserRoute = ({ children }) => {
+  const user = getCurrentUser();
+  const location = useLocation();
+
+  if (!user) {
+    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  }
+
+  return children;
+};
+
 // ==========================================
 // 2. PROTECTED ROUTE (Khusus Admin)
 // ==========================================
 const ProtectedRoute = ({ children }) => {
-  // 🔥 nanti ganti pakai auth real (localStorage / context / redux)
-  const isLoggedIn = true; // Hanya admin yang butuh login
+  const admin = getAdmin();
 
-  if (!isLoggedIn) {
-    return <Navigate to="/" replace />;
+  if (!admin) {
+    return <Navigate to="/admin/login" replace />;
   }
 
   return children;
@@ -68,6 +90,8 @@ const AdminRoute = ({ children, activeMenu }) => {
 const AppRoutes = () => {
   return (
     <Routes>
+      <Route path="/login" element={<LoginPage />} />
+
       {/* ================= PUBLIC ================= */}
       {/* Pengunjung biasa bisa akses tanpa login */}
       <Route element={<PublicLayout />}>
@@ -75,7 +99,23 @@ const AppRoutes = () => {
         <Route path="/pesanan" element={<PesananPage />} />
         <Route path="/jelajahi" element={<JelajahiPage />} />
         <Route path="/detail/:type/:id" element={<DetailPage />} />
-        <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/checkout" element={<CheckoutPage />} />
+        <Route path="/success" element={<SuccessPage />} />
+        <Route path="/order-detail" element={<OrderDetailPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+
+        {/* LOGIN ADMIN */}
+        <Route path="/admin/login" element={<AdminLoginPage />} />
+
+        {/* Protected Routes */}
+        <Route
+          path="/profile"
+          element={
+            <UserRoute>
+              <ProfilePage />
+            </UserRoute>
+          }
+        />
       </Route>
 
       {/* ================= ADMIN ================= */}
@@ -108,28 +148,27 @@ const AppRoutes = () => {
       />
 
       <Route
-        path="/admin/lapak"
-        element={
-          <AdminRoute activeMenu="lapak">
-            <LapakIklan />
-          </AdminRoute>
-        }
-      />
-
-      <Route
-        path="/admin/iklan"
-        element={
-          <AdminRoute activeMenu="iklan">
-            <Iklan />
-          </AdminRoute>
-        }
-      />
-
-      <Route
         path="/admin/banner"
         element={
           <AdminRoute activeMenu="banner">
             <Banner />
+          </AdminRoute>
+        }
+      />
+      <Route
+        path="/admin/destinasi"
+        element={
+          <AdminRoute activeMenu="destinasi">
+            <KelolaDestinasi />
+          </AdminRoute>
+        }
+      />
+
+      <Route
+        path="/admin/jelajahi"
+        element={
+          <AdminRoute activeMenu="jelajahi">
+            <KelolaJelajahi />
           </AdminRoute>
         }
       />
