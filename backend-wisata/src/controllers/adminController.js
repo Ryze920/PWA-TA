@@ -1,53 +1,198 @@
-// src/controllers/adminController.js
-// const Ticket = require("../models/Ticket");
+const { verifyQrToken } = require("../services/qrService");
 
-exports.validateTicket = async (req, res) => {
+//  Controller untuk admin, khususnya untuk scan QR code tiket saat pengunjung masuk
+const Order = require("../models/Order");
+const TicketPackage = require("../models/TicketPackage");
+const Destination = require("../models/Destination");
+const Banner = require("../models/Banner");
+const { Op } = require("sequelize");
+
+// POST /api/admin/scan
+// POST /api/admin/scan
+exports.scanOrderQr = async (req, res) => {
   try {
-    // Petugas mengirim string QR hasil scan
-    const { qrString } = req.body;
+    const { qrToken } = req.body;
 
-    // 1. Cek Database: Apakah tiket ada?
-    const ticket = await Ticket.findOne({ where: { qrCodeString: qrString } });
-
-    if (!ticket) {
-      return res.status(404).json({ message: "TIKET TIDAK DITEMUKAN / PALSU" });
+    if (!qrToken) {
+      return res.status(400).json({
+        success: false,
+        message: "QR token wajib dikirim",
+      });
     }
 
-    // 2. Logika Validasi (Sesuai Diagram Validasi Anda)
+    const decoded = verifyQrToken(qrToken);
 
-    // Cek Tanggal (Opsional: harus hari ini)
-    const today = new Date().toISOString().slice(0, 10);
-    if (ticket.visitDate !== today) {
-      return res
-        .status(400)
-        .json({ message: "TANGGAL KUNJUNGAN SALAH", detail: ticket });
+    if (decoded.type !== "ORDER_QR") {
+      return res.status(400).json({
+        success: false,
+        message: "QR tidak valid",
+      });
     }
 
-    // Cek Status Penggunaan
-    if (ticket.status === "USED") {
-      return res
-        .status(400)
-        .json({ message: "TIKET SUDAH DIPAKAI SEBELUMNYA", detail: ticket });
+    const order = await Order.findByPk(decoded.orderId);
+
+    if (!order) {
+      return res.status(404).json({
+        success: false,
+        message: "Order tidak ditemukan",
+      });
     }
 
-    // 3. Jika Lolos Semua Cek -> Update jadi USED
-    ticket.status = "USED";
-    await ticket.save();
+    // Ambil tanggal hari ini berdasarkan timezone Indonesia
+    const getTodayJakarta = () => {
+      return new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Jakarta",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).format(new Date());
+    };
 
-    res.status(200).json({
+    const today = getTodayJakarta();
+
+    const visitDate =
+      typeof order.visitDate === "string"
+        ? order.visitDate
+        : new Date(order.visitDate).toISOString().slice(0, 10);
+
+    // 1. Kalau sudah pernah dipakai
+    if (order.status === "USED") {
+      return res.status(400).json({
+        success: false,
+        message: "Tiket sudah pernah digunakan",
+        data: {
+          orderId: order.id,
+          title: order.title,
+          visitDate,
+          today,
+          status: order.status,
+        },
+      });
+    }
+
+    // 2. Kalau sudah lewat dari tanggal kunjungan, tiket hangus
+    if (today > visitDate) {
+      order.status = "CANCELLED";
+      await order.save();
+
+      return res.status(400).json({
+        success: false,
+        message: "TIKET HANGUS. Tanggal kunjungan sudah lewat.",
+        data: {
+          orderId: order.id,
+          title: order.title,
+          visitDate,
+          today,
+          status: order.status,
+        },
+      });
+    }
+
+    // 3. Tiket harus sudah dibayar
+    if (order.status !== "PAID" || order.paymentStatus !== "PAID") {
+      return res.status(400).json({
+        success: false,
+        message: "Tiket belum dibayar atau tidak aktif",
+        data: {
+          orderId: order.id,
+          title: order.title,
+          visitDate,
+          today,
+          status: order.status,
+          paymentStatus: order.paymentStatus,
+        },
+      });
+    }
+
+    // 4. Jika hari ini sebelum / sama dengan tanggal kunjungan, tiket valid
+    // today <= visitDate
+    order.status = "USED";
+    await order.save();
+
+    return res.json({
+      success: true,
       message: "IZINKAN MASUK",
-      guest: ticket.guestName,
+      data: {
+        orderId: order.id,
+        title: order.title,
+        qty: order.qty,
+        visitDate,
+        visitTime: order.visitTime,
+        today,
+        status: order.status,
+      },
     });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    return res.status(401).json({
+      success: false,
+      message: "QR token tidak valid atau kadaluarsa",
+      error: error.message,
+    });
   }
 };
 
-// endpoint dashboard admin
 exports.dashboard = async (req, res) => {
-  res.json({
-    success: true,
-    message: "Selamat datang Admin Ganteng  😎🚀",
-    user: req.user,
-  });
+  try {
+    const today = new Date().toISOString().slice(0, 10);
+
+    const totalOrders = await Order.count();
+
+    const todayOrders = await Order.count({
+      where: {
+        createdAt: {
+          [Op.gte]: new Date(`${today}T00:00:00.000Z`),
+          [Op.lte]: new Date(`${today}T23:59:59.999Z`),
+        },
+      },
+    });
+
+    const usedTickets = await Order.count({
+      where: {
+        status: "USED",
+      },
+    });
+
+    const paidOrders = await Order.findAll({
+      where: {
+        paymentStatus: "PAID",
+      },
+      attributes: ["total"],
+    });
+
+    const totalRevenue = paidOrders.reduce((sum, order) => {
+      return sum + order.total;
+    }, 0);
+
+    const activeTickets = await TicketPackage.count({
+      where: { isActive: true },
+    });
+
+    const activeDestinations = await Destination.count({
+      where: { isActive: true },
+    });
+
+    const activeBanners = await Banner.count({
+      where: { isActive: true },
+    });
+
+    res.json({
+      success: true,
+      message: "Dashboard analytics berhasil diambil",
+      data: {
+        totalOrders,
+        todayOrders,
+        usedTickets,
+        totalRevenue,
+        activeTickets,
+        activeDestinations,
+        activeBanners,
+      },
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Gagal mengambil dashboard analytics",
+      error: error.message,
+    });
+  }
 };

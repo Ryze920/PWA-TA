@@ -1,15 +1,13 @@
-// src/routes/adminRoutes.js
 const express = require("express");
 const router = express.Router();
 
-// IMPORT MIDDLEWARE DULU
 const { protect } = require("../middleware/authMiddleware");
 const { adminOnly } = require("../middleware/adminMiddleware");
 
-// IMPORT CONTROLLER
-const { dashboard } = require("../controllers/adminController");
+const { dashboard, scanOrderQr } = require("../controllers/adminController");
 
-// ROUTE
 router.get("/dashboard", protect, adminOnly, dashboard);
+
+router.post("/scan", protect, adminOnly, scanOrderQr);
 
 module.exports = router;

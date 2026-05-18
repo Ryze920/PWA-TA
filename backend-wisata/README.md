@@ -1,106 +1,31 @@
-﻿# 🔧 Backend WisataKu - API Server
+# Backend WisataKu — API Server (Lengkap)
 
-**Backend WisataKu** adalah server REST API yang dibangun dengan Node.js, Express, dan PostgreSQL. Backend ini menyediakan endpoint untuk membuat pemesanan tiket wisata dan memvalidasi tiket melalui QR code.
+Dokumentasi terperinci untuk backend `WisataKu`. Berisi: skema model, daftar endpoint lengkap dengan metode dan kebutuhan autentikasi, fitur yang sudah diimplementasikan, layanan (payment/QR/notification), serta instruksi setup singkat.
 
----
+## Quick Start
 
-## 📋 Daftar Isi
-
-- [Ringkasan](#-ringkasan)
-- [Fitur](#-fitur)
-- [Tech Stack](#-tech-stack)
-- [Struktur Folder](#-struktur-folder)
-- [Instalasi](#-instalasi)
-- [Environment Variables](#-environment-variables)
-- [Database](#-database)
-- [Model Ticket](#-model-ticket)
-- [API Endpoint](#-api-endpoint)
-- [Menjalankan Server](#-menjalankan-server)
-- [Troubleshooting](#-troubleshooting)
-- [Pengembangan Lanjutan](#-pengembangan-lanjutan)
-- [Referensi Cepat](#-referensi-cepat)
-
----
-
-## 📌 Ringkasan
-
-Backend ini bertugas sebagai sumber data utama dan logika bisnis untuk aplikasi WisataKu. Backend menerima permintaan order tiket dari frontend, membuat tiket baru ke database, menghasilkan QR code, dan memvalidasi tiket saat admin melakukan scan.
-
-Backend menggunakan:
-
-- **Express** untuk routing dan middleware
-- **Sequelize** untuk koneksi database dan model
-- **PostgreSQL** sebagai penyimpanan data
-- **qrcode** untuk menghasilkan gambar QR yang ditampilkan di frontend
-- **uuid** untuk membuat identifier tiket yang unik
-
----
-
-## ✨ Fitur
-
-- Membuat pemesanan tiket wisata baru
-- Generate QR code unik untuk setiap tiket
-- Simpan data pesanan ke database PostgreSQL
-- Endpoint validasi QR code untuk admin
-- Cek status tiket sebelum diizinkan masuk
-- Proteksi middleware CORS untuk komunikasi dengan frontend
-- Sinkronisasi model dengan database melalui `sequelize.sync()`
-
----
-
-## 🛠️ Tech Stack
-
-- Node.js 16+
-- Express 5
-- PostgreSQL
-- Sequelize 6
-- qrcode
-- uuid
-- cors
-- dotenv
-- nodemon
-- pg
-- pg-hstore
-
----
-
-## 📁 Struktur Folder
-
-```
-backend-wisata/
-├── config/
-│   └── database.js          # Koneksi PostgreSQL + Sequelize
-├── controllers/
-│   ├── ticketController.js  # Logika pemesanan tiket
-│   └── adminController.js   # Logika validasi tiket admin
-├── models/
-│   └── Ticket.js            # Model Sequelize Ticket
-├── routes/
-│   └── apiRoutes.js         # Route API: /order, /scan
-├── index.js                 # Entry point server
-├── package.json             # Dependencies + scripts
-└── .env                     # Konfigurasi environment (tidak di-commit)
-```
-
----
-
-## 🚀 Instalasi
-
-1. Pastikan Node.js dan PostgreSQL sudah terpasang.
-2. Buka terminal, lalu jalankan:
+1. Masuk ke folder backend:
 
 ```bash
 cd backend-wisata
 npm install
 ```
 
----
+2. Siapkan file `.env` (lihat bagian Environment Variables).
+3. Buat database PostgreSQL (contoh `wisata_db`).
+4. Jalankan server (development):
 
-## ⚙️ Environment Variables
+```bash
+npm start
+```
 
-Buat file `backend-wisata/.env` dengan isi berikut:
+5. API tersedia di `http://localhost:5000` (default).
 
-```env
+## Environment Variables yang diperlukan
+
+Minimal:
+
+```
 DB_HOST=localhost
 DB_PORT=5432
 DB_NAME=wisata_db
@@ -108,173 +33,182 @@ DB_USER=postgres
 DB_PASSWORD=your_postgres_password
 NODE_ENV=development
 PORT=5000
+JWT_SECRET=your_jwt_secret
 ```
 
-Penjelasan:
+Tambahan (opsional/untuk fitur tertentu):
 
-- `DB_HOST`: host PostgreSQL
-- `DB_PORT`: port PostgreSQL (default 5432)
-- `DB_NAME`: nama database
-- `DB_USER`: username PostgreSQL
-- `DB_PASSWORD`: password PostgreSQL
-- `NODE_ENV`: environment aplikasi
-- `PORT`: port server Express berjalan
-
----
-
-## 🗄️ Database
-
-### Buat database PostgreSQL
-
-Jalankan di psql atau pgAdmin:
-
-```sql
-CREATE DATABASE wisata_db;
+```
+MIDTRANS_IS_PRODUCTION=false
+MIDTRANS_SERVER_KEY=your_midtrans_server_key
+MIDTRANS_CLIENT_KEY=your_midtrans_client_key
+VAPID_EMAIL=mailto:you@example.com
+VAPID_PUBLIC_KEY=your_vapid_public_key
+VAPID_PRIVATE_KEY=your_vapid_private_key
 ```
 
-### Contoh user tambahan (opsional)
+## Database schema (ringkasan model)
 
-```sql
-CREATE USER wisata_user WITH PASSWORD 'your_postgres_password';
-GRANT ALL PRIVILEGES ON DATABASE wisata_db TO wisata_user;
-```
+- Order (`src/models/Order.js`)
+  - id (UUID PK), userId (UUID|null), refId (UUID), refType (`ticket|destination|banner`)
+  - title, location, price, qty, total
+  - visitDate (DATEONLY), visitTime
+  - status (`PENDING|PAID|USED|CANCELLED`), paymentStatus (`UNPAID|PAID|FAILED|EXPIRED`)
+  - inclusions (JSONB), image (JSONB), qrToken (TEXT unique)
 
----
+- TicketPackage (`src/models/TicketPackage.js`)
+  - id, title, location, price, facilities (JSONB), description, image, isActive
 
-## 🧠 Model Ticket
+- Destination (`src/models/Destination.js`)
+  - id, name, category, rating, priceRange, distance, location, tags (JSONB), description, image, isActive
 
-File: `backend-wisata/models/Ticket.js`
+- Banner (`src/models/Banner.js`)
+  - id, title, location, description, date, startTime, endTime, duration, price, facilities, image, isActive
 
-Model ticket memiliki field:
+- User (`src/models/User.js`)
+  - id, name, email (unique), password (hashed), role (`USER|ADMIN`), avatar
 
-- `id`: UUID unik
-- `guestName`: nama pemesan
-- `email`: email pemesan
-- `ticketType`: tipe tiket
-- `visitDate`: tanggal kunjungan
-- `status`: status tiket (`PENDING`, `PAID`, `USED`)
-- `qrCodeString`: string unik untuk QR code
+- PushSubscription (`src/models/PushSubscription.js`)
+  - id, userId, endpoint (unique), keys (JSONB)
 
-Model ini disimpan di tabel `Tickets` dengan timestamp `createdAt` dan `updatedAt`.
+> Semua model menggunakan `timestamps: true` sehingga `createdAt`/`updatedAt` tersedia.
 
----
+## Endpoint (ringkas, metode, auth)
 
-## 🌐 API Endpoint
+- Auth (`src/routes/authRoutes.js`)
+  - POST `/api/auth/register` — register (public)
+    - Body: `{ name, email, password }`
+    - Response: `{ token, user }`
+  - POST `/api/auth/login` — login (public)
+    - Body: `{ email, password }`
+  - GET `/api/auth/me` — ambil profile (protected)
 
-### POST `/api/order`
+- Tickets (`src/routes/ticketRoutes.js`)
+  - GET `/api/tickets` — list tiket (public)
+  - GET `/api/tickets/:id` — detail tiket (public)
+  - POST `/api/tickets` — buat tiket (admin)
+  - PUT `/api/tickets/:id` — update tiket (admin)
+  - DELETE `/api/tickets/:id` — hapus tiket (admin)
 
-**Deskripsi**: Membuat pesanan tiket baru dan generate QR code.
+- Destinations (`src/routes/destinationRoutes.js`)
+  - GET `/api/destinations` — list destinasi (public)
+  - GET `/api/destinations/:id` — detail destinasi (public)
+  - POST `/api/destinations` — buat destinasi (admin)
+  - PUT `/api/destinations/:id` — update destinasi (admin)
+  - DELETE `/api/destinations/:id` — hapus destinasi (admin)
 
-**Request body**:
+- Banners (`src/routes/bannerRoutes.js`)
+  - GET `/api/banners` — list banner (public)
+  - GET `/api/banners/:id` — detail banner (public)
+  - POST `/api/banners` — buat banner (admin)
+  - PUT `/api/banners/:id` — update banner (admin)
+  - DELETE `/api/banners/:id` — hapus banner (admin)
+
+- Orders (`src/routes/orderRoutes.js`)
+  - POST `/api/orders` — buat order (public / optional auth)
+    - Body: `{ refType, refId, qty, visitDate, visitTime }`
+    - Flow: buat Order (status PENDING), generate `qrToken` setelah pembayaran via Midtrans
+  - GET `/api/orders/me` — list orders user (protected)
+  - GET `/api/orders/:id` — detail order (owner/admin/guest)
+  - PUT `/api/orders/:id/claim` — klaim guest order (optional auth)
+
+- Payment (`src/routes/paymentRoutes.js`)
+  - POST `/api/payments/create` — buat transaksi Midtrans (optional auth)
+    - Body: `{ orderId }` → mengembalikan `snapToken`, `snapRedirectUrl`
+  - POST `/api/payments/notification` — webhook Midtrans (public)
+
+- Admin (`src/routes/adminRoutes.js`)
+  - GET `/api/admin/dashboard` — analytics (admin)
+  - POST `/api/admin/scan` — scan/validasi QR token (admin)
+    - Body: `{ qrToken }` → validasi tanggal/pay/status, set `status=USED` jika valid
+
+- Uploads (`src/routes/uploadRoutes.js`)
+  - POST `/api/uploads/:folder` — upload image (admin)
+
+- Notifications (`src/routes/notificationRoutes.js`)
+  - POST `/api/notifications/subscribe` — simpan subscription (protected)
+  - POST `/api/notifications/test` — kirim test notification (protected)
+
+## Contoh request/response singkat
+
+- Buat order (public):
+
+Request POST `/api/orders`
 
 ```json
 {
-  "guestName": "Nama Pengunjung",
-  "email": "email@example.com",
-  "ticketType": "Tiket Reguler",
-  "visitDate": "2026-12-20"
+  "refType": "ticket",
+  "refId": "<ticket-package-id>",
+  "qty": 2,
+  "visitDate": "2026-12-20",
+  "visitTime": "10:00"
 }
 ```
 
-**Response**:
+Response (success 201):
 
 ```json
 {
-  "message": "Pembelian Berhasil",
-  "data": {
-    "ticketId": "uuid",
-    "guestName": "Nama Pengunjung",
-    "qrCodeImage": "data:image/png;base64,...",
-    "qrCodeString": "Tiket Reguler-uuid",
-    "status": "PAID",
-    "visitDate": "2026-12-20"
-  }
+  "success": true,
+  "message": "Order berhasil dibuat",
+  "data": { "order": { "id": "...", "status": "PENDING", "qrToken": null } }
 }
 ```
 
-### POST `/api/scan`
+- Midtrans webhook (POST `/api/payments/notification`) akan memperbarui `paymentStatus` dan `status` order; jika menjadi `PAID` maka sistem akan membuat `qrToken`.
 
-**Deskripsi**: Validasi QR code tiket admin.
+- Scan QR (admin) POST `/api/admin/scan` body `{ "qrToken": "..." }` → respons `IZINKAN MASUK` jika valid.
 
-**Request body**:
+## Fitur yang sudah diimplementasikan
 
-```json
-{
-  "qrString": "Tiket Reguler-uuid"
-}
-```
+- Registrasi & login pengguna (JWT) — `src/controllers/authController.js`
+- CRUD TicketPackage, Destination, Banner (public + admin)
+- Pembuatan Order, klaim guest order, melihat riwayat order
+- Integrasi Midtrans untuk pembayaran (pembuatan snap token + webhook handler)
+- Generate dan verifikasi QR token (JWT-based) + menghasilkan QR image (data URL)
+- Admin scan untuk validasi tiket (cek tanggal, bayar, status, tandai USED)
+- Upload gambar via endpoint (multer)
+- Push notification subscription dan pengiriman test (web-push)
+- Middleware: `protect`, `optionalProtect`, `adminOnly`, upload filter (image types)
 
-**Response sukses**:
+## Services penting
 
-```json
-{
-  "message": "IZINKAN MASUK",
-  "guest": "Nama Pengunjung"
-}
-```
+- `src/services/qrService.js` — generate/verify QR token (JWT), generate QR image (qrcode)
+- `src/services/paymentService.js` — integrasi Midtrans (snap + coreApi notification)
+- `src/services/notificationService.js` — send push notifications (web-push)
 
-**Response error**:
+## Middleware utama
 
-- `404` jika tiket tidak ditemukan
-- `400` jika tanggal kunjungan salah atau status sudah `USED`
+- `src/middleware/authMiddleware.js` — `protect`, `optionalProtect` (menyisipkan `req.user` bila token valid)
+- `src/middleware/adminMiddleware.js` — `adminOnly` untuk rute admin
+- `src/middleware/uploadMiddleware.js` — multer config (limit 5MB, image types)
 
----
+## Struktur singkat folder
 
-## ▶️ Menjalankan Server
+- `src/config/database.js` — konfigurasi Sequelize
+- `src/models/` — definisi model
+- `src/controllers/` — logika endpoint
+- `src/routes/` — route definitions
+- `src/services/` — payment, qr, notification helper
+- `src/middleware/` — auth, upload, error handling
+- `src/uploads/` — folder penyimpanan sementara (temp)
 
-### Development
+## Menjalankan & debugging
+
+- Install dependencies dan jalankan:
 
 ```bash
-cd backend-wisata
+npm install
 npm start
 ```
 
-Server akan berjalan di `http://localhost:5000`.
+- Untuk development pakai `nodemon` jika tersedia.
 
-### Production
+## Troubleshooting cepat
 
-```bash
-NODE_ENV=production node index.js
-```
+- `ECONNREFUSED`: PostgreSQL tidak jalan atau `.env` salah.
+- `password authentication failed`: periksa DB_USER/DB_PASSWORD.
+- `Token tidak valid`: periksa `JWT_SECRET`.
+- Midtrans webhook tidak bekerja: pastikan `MIDTRANS_SERVER_KEY` benar dan endpoint dapat diakses (untuk testing gunakan ngrok).
 
----
-
-## 🛠️ Troubleshooting
-
-### Error: `connect ECONNREFUSED`
-
-- Pastikan PostgreSQL berjalan.
-- Periksa `DB_HOST` dan `DB_PORT` di `.env`.
-
-### Error: `password authentication failed`
-
-- Verifikasi `DB_USER` dan `DB_PASSWORD`.
-- Pastikan user PostgreSQL benar.
-
-### Error: `database does not exist`
-
-- Buat database sesuai nama di `.env`.
-- Jalankan `CREATE DATABASE wisata_db;`.
-
----
-
-## 🚧 Pengembangan Lanjutan
-
-Beberapa perbaikan yang dapat dilakukan:
-
-- Tambahkan autentikasi JWT untuk admin dan user.
-- Implementasikan migration Sequelize untuk struktur database.
-- Tambahkan logging yang lebih baik.
-- Tambahkan validasi input lebih kuat di backend.
-- Tambahkan endpoint untuk list tiket/history order.
-
----
-
-## 📚 Referensi Cepat
-
-- `backend-wisata/index.js`
-- `backend-wisata/config/database.js`
-- `backend-wisata/models/Ticket.js`
-- `backend-wisata/controllers/ticketController.js`
-- `backend-wisata/controllers/adminController.js`
-- `backend-wisata/routes/apiRoutes.js`
+## Langkah pengembangan lanjutan (rekomendasi)

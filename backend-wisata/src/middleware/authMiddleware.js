@@ -63,3 +63,32 @@ exports.adminOnly = (req, res, next) => {
 
   next();
 };
+
+// OPTIONAL PROTECT (UNTUK ROUTE YANG BISA DIAKSES PUBLIC ATAU PRIVATE)
+exports.optionalProtect = async (req, res, next) => {
+  try {
+    let token;
+
+    if (
+      req.headers.authorization &&
+      req.headers.authorization.startsWith("Bearer")
+    ) {
+      token = req.headers.authorization.split(" ")[1];
+
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+      const user = await User.findByPk(decoded.id, {
+        attributes: { exclude: ["password"] },
+      });
+
+      if (user) {
+        req.user = user;
+      }
+    }
+
+    next();
+  } catch (error) {
+    req.user = null;
+    next();
+  }
+};
