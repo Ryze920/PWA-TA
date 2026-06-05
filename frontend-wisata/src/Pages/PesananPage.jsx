@@ -1,32 +1,54 @@
 // src/Pages/PesananPage.jsx
-import { useState } from "react";
-import { Orders } from "../data/datahome";
+import { useState, useEffect } from "react";
 import { FiBell, FiSearch, FiChevronRight } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
+
 import ResponsiveImage from "../components/services/ResponsiveImage";
 import SkeletonCard from "../components/services/SkeletonCard";
-import { useEffect } from "react";
+
+import { orderApi } from "../services/orderApi";
+
 const STATUS_STYLE = {
-  active: "bg-green-100 text-green-700 border border-green-200",
+  pending: "bg-yellow-100 text-yellow-700 border border-yellow-200",
+  paid: "bg-green-100 text-green-700 border border-green-200",
   used: "bg-red-100 text-red-700 border border-red-200",
+  cancelled: "bg-gray-100 text-gray-700 border border-gray-200",
 };
+
 const PesananPage = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
+  const [orders, setOrders] = useState([]);
 
-  // Simulasi loading
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setLoading(false);
-    }, 800);
-    return () => clearTimeout(timer);
+    const fetchMyOrders = async () => {
+      try {
+        setLoading(true);
+
+        const data = await orderApi.getMyOrders();
+
+        setOrders(data);
+      } catch (error) {
+        console.error("Gagal mengambil riwayat pesanan:", error);
+        alert(
+          error.response?.data?.message ||
+            "Gagal mengambil riwayat pesanan. Silakan login ulang.",
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchMyOrders();
   }, []);
 
-  const filtered = Orders.filter((o) =>
-    `${o.id} ${o.title} ${o.location}`
+  const filtered = orders.filter((order) =>
+    `${order.id} ${order.title} ${order.location}`
       .toLowerCase()
       .includes(searchQuery.toLowerCase()),
   );
+
+  const navigate = useNavigate();
   return (
     <div className="min-h-screen bg-[#f8fafc] font-[Plus_Jakarta_Sans] pb-28 md:pb-12 md:pl-[220px]">
       {/* HEADER */}
@@ -34,11 +56,9 @@ const PesananPage = () => {
         className="bg-gradient-to-br from-[#008080] to-[#006666] pt-12 pb-24 px-5 relative overflow-hidden 
                    md:mx-6 md:mt-6 md:rounded-[24px] md:pt-8 md:pb-20 md:px-8 shadow-md"
       >
-        {/* Dekorasi Background */}
         <div className="absolute -top-12 -right-12 w-48 h-48 rounded-full bg-white/[0.08] blur-[2px]" />
         <div className="absolute -bottom-8 left-6 w-24 h-24 rounded-full bg-white/[0.05] blur-[1px]" />
 
-        {/* Top Row */}
         <div className="flex justify-between items-center relative z-10">
           <div>
             <p className="text-xs text-teal-100 font-semibold uppercase tracking-wider mb-1">
@@ -48,13 +68,27 @@ const PesananPage = () => {
               Pesanan Kamu 🎟️
             </h1>
           </div>
-          <button className="w-11 h-11 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 flex items-center justify-center relative transition-colors duration-200">
-            <FiBell className="w-5 h-5 text-white" />
-            <span className="absolute top-2 right-2 w-2.5 h-2.5 bg-amber-400 rounded-full border-2 border-[#006666]" />
+
+          <button
+            onClick={() => navigate("/about")}
+            className="w-10 h-10 rounded-[13px] bg-white/14 hover:bg-white/22 active:scale-95 border border-white/25 flex items-center justify-center relative transition-all"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="white"
+              strokeWidth="2"
+              strokeLinecap="round"
+            >
+              <rect x="3" y="3" width="18" height="18" rx="4" />
+              <path d="M12 8v4M12 16h.01" />
+            </svg>
+            <span className="absolute top-[7px] right-[7px] w-[7px] h-[7px] bg-yellow-400 rounded-full border-[1.5px] border-[#008282]" />
           </button>
         </div>
 
-        {/* Search Bar */}
         <div className="flex items-center gap-3 bg-white rounded-2xl px-4 py-3 mt-6 relative z-10 shadow-sm focus-within:ring-2 focus-within:ring-amber-400 transition-all duration-200">
           <FiSearch className="text-gray-400 text-lg flex-shrink-0" />
           <input
@@ -78,7 +112,6 @@ const PesananPage = () => {
           </p>
         </div>
 
-        {/* MOBILE: Vertical Stack */}
         <div className="flex flex-col gap-4 md:hidden">
           {loading
             ? Array.from({ length: 3 }).map((_, i) => <SkeletonCard key={i} />)
@@ -87,7 +120,6 @@ const PesananPage = () => {
               ))}
         </div>
 
-        {/* DESKTOP: Horizontal Row Cards */}
         <div className="hidden md:flex flex-col gap-4">
           {loading
             ? Array.from({ length: 3 }).map((_, i) => <SkeletonCard key={i} />)
@@ -96,8 +128,7 @@ const PesananPage = () => {
               ))}
         </div>
 
-        {/* EMPTY STATE */}
-        {filtered.length === 0 && (
+        {!loading && filtered.length === 0 && (
           <div className="flex flex-col items-center justify-center py-16 px-4 text-center bg-white rounded-[24px] border border-dashed border-gray-300 mt-4">
             <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mb-4">
               <span className="text-3xl">🎟️</span>
@@ -115,22 +146,25 @@ const PesananPage = () => {
   );
 };
 
-/* ---- MOBILE CARD ---- */
 const MobileTicketCard = ({ order }) => {
   const navigate = useNavigate();
-  const statusKey = order.status?.toLowerCase() ?? "draft";
+
+  const statusKey = order.status?.toLowerCase() || "pending";
+  const inclusions = order.inclusions || [];
+  const type = order.refType || order.type || "ticket";
+
   return (
     <div
-      onClick={() => navigate("/order-detail", { state: { order } })}
+      onClick={() => navigate(`/order-detail/${order.id}`)}
       className="bg-white rounded-[24px] overflow-hidden border border-gray-100 shadow-sm hover:shadow-md cursor-pointer active:scale-[0.98] transition-all duration-200"
     >
-      {/* Image Section */}
       <div className="relative h-[140px]">
         <ResponsiveImage
           imageSet={order.image}
-          alt={order.image.alt}
+          alt={order.image?.alt || order.title}
           className="w-full h-full object-center object-cover"
         />
+
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
 
         <div className="absolute bottom-3 left-4 right-4 flex justify-between items-end">
@@ -142,22 +176,22 @@ const MobileTicketCard = ({ order }) => {
         <div className="absolute top-3 right-3">
           <span
             className={`text-[10px] font-bold px-2.5 py-1 rounded-lg ${
-              STATUS_STYLE[statusKey] ?? STATUS_STYLE.draft
+              STATUS_STYLE[statusKey] ?? STATUS_STYLE.pending
             }`}
           >
-            {order.status ?? "Draft"}
+            {order.status ?? "PENDING"}
           </span>
         </div>
+
         <div className="absolute bottom-3 right-3">
           <span className="text-[10px] px-2 py-1 bg-black/50 text-white rounded">
-            {order.type}
+            {type}
           </span>
         </div>
       </div>
 
-      {/* Inclusions */}
       <div className="px-5 pt-4 pb-2 flex flex-wrap gap-2">
-        {order.inclusions.map((item, i) => (
+        {inclusions.map((item, i) => (
           <span
             key={i}
             className="text-[11px] font-semibold text-[#008080] bg-teal-50 px-2.5 py-1 rounded-lg border border-teal-100"
@@ -167,31 +201,33 @@ const MobileTicketCard = ({ order }) => {
         ))}
       </div>
 
-      {/* Tear Line */}
       <div className="relative flex items-center h-6 mx-0">
         <div className="absolute -left-3 w-6 h-6 bg-[#f8fafc] rounded-full border-r border-gray-100 z-10" />
         <div className="absolute -right-3 w-6 h-6 bg-[#f8fafc] rounded-full border-l border-gray-100 z-10" />
         <div className="flex-1 border-t-2 border-dashed border-gray-100 mx-5" />
-        <div className="absolute inset-2 flex items-left justify-start pointer-events-none text-[10px] text-gray-700 font-sm tracking-wide"></div>
       </div>
 
-      {/* Footer */}
       <div className="px-5 pb-4 pt-1 flex justify-between items-center">
-        <div>
+        <div className="min-w-0">
           <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-0.5">
             No. Tiket
           </p>
 
-          <p className="text-sm font-extrabold text-gray-800 tracking-wider">
+          <p className="text-xs font-extrabold text-gray-800 tracking-wider break-all">
             {order.id}
           </p>
         </div>
-        <div
-          onClick={() => navigate("/order-detail", { state: { order } })}
-          className="w-9 h-9 rounded-xl bg-teal-50 hover:bg-teal-100 flex items-center justify-center transition-colors"
+
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            navigate(`/order-detail/${order.id}`);
+          }}
+          className="w-9 h-9 rounded-xl bg-teal-50 hover:bg-teal-100 flex items-center justify-center transition-colors flex-shrink-0"
         >
           <FiChevronRight className="text-[#008080] text-lg" />
-        </div>
+        </button>
       </div>
     </div>
   );

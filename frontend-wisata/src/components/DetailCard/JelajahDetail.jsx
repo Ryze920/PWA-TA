@@ -1,30 +1,84 @@
 // src/components/DetailCard/JelajahDetail.jsx
+
 import { useNavigate } from "react-router-dom";
 import ResponsiveImage from "../../components/services/ResponsiveImage";
 import {
   FiArrowLeft,
   FiMapPin,
-  FiInstagram,
   FiMessageCircle,
+  FiPhone,
 } from "react-icons/fi";
+
+import { FaInstagram, FaFacebookF, FaTiktok, FaWhatsapp } from "react-icons/fa";
+
+const normalizePhone = (phone) => {
+  if (!phone) return "";
+
+  let cleaned = phone.replace(/\D/g, "");
+
+  if (cleaned.startsWith("0")) {
+    cleaned = `62${cleaned.slice(1)}`;
+  }
+
+  return cleaned;
+};
+
+const createSocialUrl = (platform, value) => {
+  if (!value) return "#";
+
+  if (value.startsWith("http")) return value;
+
+  const cleanValue = value.replace("@", "");
+
+  if (platform.toLowerCase() === "instagram") {
+    return `https://instagram.com/${cleanValue}`;
+  }
+
+  if (platform.toLowerCase() === "facebook") {
+    return `https://facebook.com/${cleanValue}`;
+  }
+
+  if (platform.toLowerCase() === "tiktok") {
+    return `https://www.tiktok.com/@${cleanValue}`;
+  }
+
+  return "#";
+};
 
 const JelajahDetail = ({ data }) => {
   const navigate = useNavigate();
 
-  const igHandle = data.SosialMedia?.Instagram?.replace("@", "");
-  const igLink = igHandle ? `https://instagram.com/${igHandle}` : "#";
-  const waNumber = data.contact?.replace(/^0/, "62");
+  if (!data) {
+    return <div>Data tidak ditemukan</div>;
+  }
+
+  const sosialMedia = data.sosialMedia || data.SosialMedia || {};
+
+  const instagram = sosialMedia.Instagram || sosialMedia.instagram;
+  const facebook = sosialMedia.Facebook || sosialMedia.facebook;
+  const tiktok = sosialMedia.tiktok || sosialMedia.Tiktok;
+
+  const waNumber = normalizePhone(data.contact);
   const waLink = waNumber ? `https://wa.me/${waNumber}` : "#";
+
+  const igLink = createSocialUrl("instagram", instagram);
+  const fbLink = createSocialUrl("facebook", facebook);
+  const tiktokLink = createSocialUrl("tiktok", tiktok);
+
+  const lokasi = data.lokasi || data.location || "Area Wisata";
+  const description = data.description || data.desc || "-";
+
+  const hasSocial = data.contact || instagram || facebook || tiktok;
 
   return (
     <div className="min-h-screen bg-[#f6f7f9] font-[Plus_Jakarta_Sans] pb-10 md:pl-[220px]">
-      {!data && <div>Data tidak ditemukan</div>}
       <div className="relative h-[260px] md:h-[220px] overflow-hidden">
         <ResponsiveImage
           imageSet={data.image}
           alt={data.image?.alt || data.name}
           className="w-full h-full object-cover"
         />
+
         <div className="absolute inset-0 bg-gradient-to-t from-black/82 via-black/15 to-transparent" />
 
         {/* back button */}
@@ -49,10 +103,17 @@ const JelajahDetail = ({ data }) => {
             >
               {data.category}
             </div>
+
             <h1 className="text-[20px] md:text-[18px] font-extrabold text-white leading-tight">
               {data.name}
             </h1>
+
+            <p className="text-[11px] text-white/75 mt-1 flex items-center gap-1">
+              <FiMapPin />
+              {lokasi}
+            </p>
           </div>
+
           {data.rating && (
             <div
               className="inline-flex items-center gap-1.5 bg-white/18 border border-white/20
@@ -71,7 +132,8 @@ const JelajahDetail = ({ data }) => {
           )}
         </div>
       </div>
-      {/* CONTENT — rounded card pulled up on mobile, flat on desktop */}
+
+      {/* CONTENT */}
       <div
         className="bg-[#f6f7f9] rounded-t-[24px] -mt-5 relative z-10 px-4 pt-5
                       md:rounded-none md:mt-0 md:px-6 md:pt-4
@@ -83,31 +145,85 @@ const JelajahDetail = ({ data }) => {
             <div className="w-8 h-8 rounded-[10px] bg-[#e0f2f1] flex items-center justify-center flex-shrink-0">
               <FiMapPin className="text-[#008080] text-sm" />
             </div>
+
             <div>
               <p className="text-[9px] font-bold text-gray-400 uppercase tracking-wide">
                 Lokasi
               </p>
               <p className="text-[11px] font-bold text-gray-800 mt-0.5 leading-tight line-clamp-2">
-                {data.location || "Area Wisata"}
+                {lokasi}
               </p>
             </div>
           </div>
+
           <div className="bg-white rounded-[16px] border border-black/[0.07] p-3 flex items-start gap-2.5">
             <div className="w-8 h-8 rounded-[10px] bg-[#e0f2f1] flex items-center justify-center flex-shrink-0">
               <span className="text-[10px] font-black text-[#008080]">Rp</span>
             </div>
+
             <div>
               <p className="text-[9px] font-bold text-gray-400 uppercase tracking-wide">
                 Estimasi
               </p>
               <p className="text-[11px] font-bold text-[#008080] mt-0.5 leading-tight">
-                {data.priceRange}
+                {data.priceRange || "-"}
               </p>
             </div>
           </div>
         </div>
 
-        {/* CTA buttons */}
+        {/* Contact card */}
+        {hasSocial && (
+          <div className="bg-white rounded-[18px] border border-black/[0.07] p-4">
+            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-3">
+              Kontak & Media Sosial
+            </p>
+
+            {data.contact && (
+              <div className="flex items-center gap-2 mb-3"></div>
+            )}
+
+            <div className="flex flex-wrap gap-2">
+              {instagram && (
+                <a
+                  href={igLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 bg-pink-50 text-pink-600 px-3 py-2 rounded-[12px] text-[11px] font-extrabold hover:bg-pink-100 transition-colors"
+                >
+                  <FaInstagram className="text-sm" />
+                  Instagram
+                </a>
+              )}
+
+              {facebook && (
+                <a
+                  href={fbLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 bg-blue-50 text-blue-600 px-3 py-2 rounded-[12px] text-[11px] font-extrabold hover:bg-blue-100 transition-colors"
+                >
+                  <FaFacebookF className="text-xs" />
+                  Facebook
+                </a>
+              )}
+
+              {tiktok && (
+                <a
+                  href={tiktokLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 bg-gray-100 text-gray-800 px-3 py-2 rounded-[12px] text-[11px] font-extrabold hover:bg-gray-200 transition-colors"
+                >
+                  <FaTiktok className="text-xs" />
+                  TikTok
+                </a>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* CTA buttons lama, tetap dipertahankan untuk quick action */}
         <div className="flex gap-2.5">
           {data.contact && (
             <a
@@ -122,19 +238,6 @@ const JelajahDetail = ({ data }) => {
               Hubungi WA
             </a>
           )}
-          {data.SosialMedia?.Instagram && (
-            <a
-              href={igLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex-1 bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-600
-               text-white flex items-center justify-center gap-2 py-3 rounded-[14px]
-               text-[12px] font-extrabold hover:opacity-90 transition-opacity active:scale-[0.98]"
-            >
-              <FiInstagram className="text-[14px]" />
-              Instagram
-            </a>
-          )}
         </div>
 
         {/* Divider */}
@@ -146,7 +249,7 @@ const JelajahDetail = ({ data }) => {
             Tentang Tempat Ini
           </p>
           <p className="text-[12px] text-gray-500 leading-relaxed font-medium">
-            {data.desc}
+            {description}
           </p>
         </div>
 
@@ -156,6 +259,7 @@ const JelajahDetail = ({ data }) => {
             <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-3">
               Highlight
             </p>
+
             <div className="flex flex-wrap gap-2">
               {data.tags.map((tag, idx) => (
                 <span

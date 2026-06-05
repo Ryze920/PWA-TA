@@ -1,3 +1,4 @@
+// src/services/qrService.js
 const jwt = require("jsonwebtoken");
 const QRCode = require("qrcode");
 

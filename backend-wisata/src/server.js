@@ -14,6 +14,11 @@ const uploadRoutes = require("./routes/uploadRoutes");
 const orderRoutes = require("./routes/orderRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
 const paymentRoutes = require("./routes/paymentRoutes");
+const jelajahiRoutes = require("./routes/jelajahiRoutes");
+const { errorHandler } = require("./middleware/errorMiddleware");
+const offlineSaleRoutes = require("./routes/offlineSaleRoutes");
+const reportRoutes = require("./routes/reportRoutes");
+const mailRoutes = require("./routes/mailRoutes");
 
 const app = express(); // ← deklarasi PERTAMA
 
@@ -41,11 +46,21 @@ app.use("/api/orders", orderRoutes);
 app.use("/api/notifications", notificationRoutes);
 // Routes Payment
 app.use("/api/payments", paymentRoutes);
+// Routes Jelajahi
+app.use("/api/jelajahi", jelajahiRoutes);
+// Routes Offline Sales
+app.use("/api/offline-sales", offlineSaleRoutes);
+// Routes Report
+app.use("/api/reports", reportRoutes);
+// Routes Mail
+app.use("/api/mail", mailRoutes);
 // Test Route
 app.get("/", (req, res) => {
   res.send("API WisataKu berjalan lancar 🚀");
 });
 
+// Error handler — taruh setelah semua route
+app.use(errorHandler);
 const PORT = process.env.PORT || 5000;
 
 sequelize

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import LoadingVideo from "../../../public/LoadingAnimasi.mp4";
+// import LoadingVideo from "../../../public/LoadingAnimasi.mp4";
+const LoadingVideo = "/LoadingAnimasi.mp4";
 
 export function useVideoPreload(src) {
   const [isReady, setIsReady] = useState(false);

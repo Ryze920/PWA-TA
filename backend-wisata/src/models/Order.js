@@ -36,6 +36,12 @@ const Order = sequelize.define(
       defaultValue: "UNCLAIMED",
     },
 
+    claimToken: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+      unique: true,
+    },
+
     refId: {
       type: DataTypes.UUID,
       allowNull: false,

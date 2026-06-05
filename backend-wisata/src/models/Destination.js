@@ -1,5 +1,3 @@
-// src/models/Destination.js
-
 const { DataTypes } = require("sequelize");
 const sequelize = require("../config/database");
 
@@ -17,7 +15,12 @@ const Destination = sequelize.define(
       defaultValue: "destination",
     },
 
-    name: {
+    title: {
+      type: DataTypes.STRING,
+      allowNull: false,
+    },
+
+    location: {
       type: DataTypes.STRING,
       allowNull: false,
     },
@@ -27,34 +30,33 @@ const Destination = sequelize.define(
       allowNull: false,
     },
 
-    rating: {
-      type: DataTypes.FLOAT,
-      defaultValue: 0,
+    price: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
     },
-
-    priceRange: {
+    maxPassengers: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+    },
+    duration: {
       type: DataTypes.STRING,
-      allowNull: true,
-    },
-
-    distance: {
-      type: DataTypes.STRING,
-      allowNull: true,
-    },
-
-    location: {
-      type: DataTypes.STRING,
-      allowNull: true,
-    },
-
-    tags: {
-      type: DataTypes.JSONB,
-      defaultValue: [],
+      allowNull: false,
+      defaultValue: "-+ 3 jam",
     },
 
     description: {
       type: DataTypes.TEXT,
       allowNull: false,
+    },
+
+    route: {
+      type: DataTypes.JSONB,
+      defaultValue: [],
+    },
+
+    facilities: {
+      type: DataTypes.JSONB,
+      defaultValue: [],
     },
 
     image: {

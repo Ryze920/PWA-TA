@@ -1,13 +1,22 @@
 import { navItems } from "../../data/dataNav";
 import { useLocation, useNavigate } from "react-router-dom";
-import { userData } from "../../data/datahome";
+
 import ResponsiveImage from "../services/ResponsiveImage";
 import DefaultAvatar from "../../Image/Default-Avatar.png";
-import khayanganLogo from "../../../public/pwa-192x192.png";
+
+import { getCurrentUser } from "../../utils/auth";
+
+const khayanganLogo = "/pwa-192x192.png";
 
 const BottomNav = () => {
   const location = useLocation();
   const navigate = useNavigate();
+
+  const currentUser = getCurrentUser();
+
+  const displayName = currentUser?.name || "Guest";
+  const displayRole = currentUser ? "User Khayangan" : "Guest Khayangan";
+  const avatarImage = currentUser?.avatar || DefaultAvatar;
 
   return (
     <>
@@ -17,6 +26,7 @@ const BottomNav = () => {
           {navItems.map((item, index) => {
             const Icon = item.icon;
             const isActive = location.pathname === item.path;
+
             return (
               <button
                 key={index}
@@ -25,8 +35,11 @@ const BottomNav = () => {
                   ${isActive ? "bg-[#008080] text-white" : "text-gray-400"}`}
               >
                 <Icon className="text-lg" />
+
                 <span
-                  className={`text-[9px] font-semibold ${isActive ? "text-white" : "text-gray-400"}`}
+                  className={`text-[9px] font-semibold ${
+                    isActive ? "text-white" : "text-gray-400"
+                  }`}
                 >
                   {item.name}
                 </span>
@@ -41,12 +54,17 @@ const BottomNav = () => {
         {/* Logo */}
         <div className="px-4 pt-6 pb-5 border-b border-black/[0.07]">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-[12px] bg-[#008080] flex items-center justify-center flex-shrink-0">
-              <img src={khayanganLogo} alt="Khayangan Logo" />
+            <div className="w-9 h-9 rounded-[12px] bg-[#008080] flex items-center justify-center flex-shrink-0 overflow-hidden">
+              <img
+                src={khayanganLogo}
+                alt="Khayangan Logo"
+                className="w-full h-full object-cover"
+              />
             </div>
+
             <div>
               <p className="text-[16px] font-extrabold text-[#008080] leading-tight">
-                NK
+                Wisataku
               </p>
               <p className="text-[10px] text-gray-400 font-medium">
                 Negeri Khayangan
@@ -60,6 +78,7 @@ const BottomNav = () => {
           {navItems.map((item, index) => {
             const Icon = item.icon;
             const isActive = location.pathname === item.path;
+
             return (
               <button
                 key={index}
@@ -71,18 +90,25 @@ const BottomNav = () => {
                       : "text-gray-400 hover:bg-gray-50 hover:text-gray-600"
                   }`}
               >
-                {/* icon wrapper */}
                 <div
                   className={`w-[34px] h-[34px] rounded-[10px] flex items-center justify-center flex-shrink-0 transition-all
-                  ${isActive ? "bg-[#008080]/10 text-[#008080]" : "bg-gray-100 text-gray-400"}`}
+                  ${
+                    isActive
+                      ? "bg-[#008080]/10 text-[#008080]"
+                      : "bg-gray-100 text-gray-400"
+                  }`}
                 >
                   <Icon className="text-base" />
                 </div>
+
                 <span
-                  className={`text-[13px] flex-1 ${isActive ? "font-extrabold" : "font-semibold"}`}
+                  className={`text-[13px] flex-1 ${
+                    isActive ? "font-extrabold" : "font-semibold"
+                  }`}
                 >
                   {item.name}
                 </span>
+
                 {isActive && (
                   <div className="w-1.5 h-1.5 rounded-full bg-[#008080] flex-shrink-0" />
                 )}
@@ -94,22 +120,22 @@ const BottomNav = () => {
         {/* User profile at bottom */}
         <div
           className="px-3 pb-5 pt-3 border-t border-black/[0.07]"
-          onClick={() => navigate("/profile")}
+          onClick={() => navigate(currentUser ? "/profile" : "/login")}
         >
           <div className="flex items-center gap-2.5 px-3 py-2.5 rounded-[14px] bg-[#f6f7f9] cursor-pointer hover:bg-[#e0f2f1] transition-colors">
-            <div className="w-8 h-8 rounded-[10px] bg-[#e0f2f1] flex items-center justify-center text-sm flex-shrink-0">
-              <ResponsiveImage
-                imageSet={userData?.avatar || DefaultAvatar}
-                alt={userData?.alt || "Avatar"}
-                className="w-full h-full rounded-[10px] object-cover"
-              />
-            </div>
+            <ResponsiveImage
+              imageSet={avatarImage}
+              alt={displayName}
+              className="w-11 h-11 rounded-[14px] border-2 border-white/30 object-cover flex-shrink-0"
+            />
+
             <div className="flex-1 min-w-0">
               <p className="text-[12px] font-bold text-gray-800 truncate">
-                {!userData?.name ? "Guest" : userData.name}
+                {displayName}
               </p>
-              <p className="text-[10px] text-gray-400">Khayangan Guest</p>
+              <p className="text-[10px] text-gray-400">{displayRole}</p>
             </div>
+
             <svg
               className="w-3.5 h-3.5 text-gray-400 flex-shrink-0"
               fill="none"

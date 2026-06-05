@@ -3,7 +3,9 @@ import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { FiEye, FiEyeOff, FiChevronDown } from "react-icons/fi";
 
-import { loginUser } from "../utils/auth";
+import { saveAuth } from "../utils/auth";
+import { authApi } from "../services/authApi";
+
 import ResponsiveImage from "../components/services/ResponsiveImage";
 import LoadingScreen from "../components/services/LoadingScreen";
 import { Datalogin } from "../data/dataNav";
@@ -32,7 +34,6 @@ const LoginPage = () => {
 
   // LOGIN
   const handleLogin = async () => {
-    // VALIDASI EMAIL
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!emailRegex.test(form.email)) {
@@ -40,7 +41,6 @@ const LoginPage = () => {
       return;
     }
 
-    // VALIDASI PASSWORD
     if (!form.password) {
       alert("Password wajib diisi");
       return;
@@ -49,17 +49,37 @@ const LoginPage = () => {
     setLoading(true);
 
     try {
-      const res = await loginUser(form.email, form.password);
+      const result = await authApi.login({
+        email: form.email,
+        password: form.password,
+      });
 
-      if (!res.success) {
-        alert(res.message);
+      saveAuth({
+        token: result.token,
+        user: result.user,
+      });
+
+      if (result.user.role === "ADMIN") {
+        navigate("/admin", { replace: true });
         return;
       }
 
-      navigate(from, { replace: true });
+      if (from?.startsWith("/admin")) {
+        alert("Akun ini bukan admin.");
+        navigate("/", { replace: true });
+        return;
+      }
+
+      navigate(from || "/", { replace: true });
     } catch (error) {
-      console.error(error);
-      alert("Terjadi kesalahan saat login");
+      console.error("Login error:", error);
+
+      const backendMessage =
+        error.response?.data?.message ||
+        error.response?.data?.errors?.[0]?.msg ||
+        "Terjadi kesalahan saat login";
+
+      alert(backendMessage);
     } finally {
       setLoading(false);
     }
@@ -80,9 +100,12 @@ const LoginPage = () => {
                      md:shadow-2xl md:shadow-teal-900/10"
         >
           {/* HERO IMAGE */}
-          <div className="relative h-[260px] flex-shrink-0 overflow-hidde">
-            <ResponsiveImage imageSet={Datalogin[0].image} alt="Login Hero" />
-
+          <div className="relative h-[260px] flex-shrink-0 overflow-hidden">
+            <ResponsiveImage
+              imageSet={Datalogin[0].image}
+              alt="Login Hero"
+              className="w-full h-full object-cover"
+            />
             {/* gradient */}
             {/* <div
               className="absolute inset-0 bg-gradient-to-b  
@@ -177,6 +200,7 @@ const LoginPage = () => {
               <div className="text-right -mt-1">
                 <button
                   type="button"
+                  onClick={() => navigate("/forgot-password")}
                   className="text-[11px] font-bold text-[#008080]"
                 >
                   Lupa password?

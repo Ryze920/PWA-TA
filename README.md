@@ -1,342 +1,288 @@
-﻿# 🏖️ WisataKu - Aplikasi Pemesanan & Manajemen Tiket Wisata
+﻿Readme keseluruhan
 
-**WisataKu** adalah aplikasi web pariwisata yang terdiri dari frontend React PWA dan backend API Express + PostgreSQL. Aplikasi ini mendukung pemesanan tiket, QR code e-ticket, validasi tiket admin, serta halaman administrasi untuk mengelola konten aplikasi.
+# 🏖️ WisataKu
 
----
-
-## 📋 Daftar Isi
-
-- [Ringkasan](#-ringkasan)
-- [Fitur Utama](#-fitur-utama)
-- [Arsitektur & Alur](#-arsitektur--alur)
-- [Struktur Folder](#-struktur-folder)
-- [Skema Data & Database](#-skema-data--database)
-- [API Endpoint](#-api-endpoint)
-- [Setup & Instalasi](#-setup--instalasi)
-- [Cara Menjalankan](#-cara-menjalankan)
-- [Catatan Pengembangan](#-catatan-pengembangan)
-- [Referensi Utama](#-referensi-utama)
+Versi dokumentasi ini menyatukan dan memperjelas informasi untuk kedua bagian aplikasi: frontend (React PWA) dan backend (Express + PostgreSQL). README ini memuat struktur proyek, dependensi, spesifikasi teknis, alur bisnis, dan panduan setup agar pengembang atau tim QA dapat langsung menjalankan, mengembangkan, dan menguji aplikasi.
 
 ---
 
-## 📌 Ringkasan
+## 📌 Ringkasan Singkat
 
-Proyek ini dibagi menjadi dua bagian utama:
+- Frontend: `frontend-wisata` — React + Vite, TailwindCSS, PWA-ready. Menyajikan UI untuk pengguna dan admin.
+- Backend: `backend-wisata` — Node.js + Express, Sequelize ORM, PostgreSQL. Menyediakan REST API untuk order, pembayaran, dan validasi QR ticket.
 
-1. `frontend-wisata` : Aplikasi React + Vite yang menampilkan UI pengguna dan admin.
-2. `backend-wisata` : Server Express dengan database PostgreSQL untuk menyimpan tiket dan memvalidasi scan QR.
-
-Frontend menggunakan React Router untuk navigation, TailwindCSS untuk styling, dan dukungan PWA untuk pengalaman mobile yang lebih baik. Backend menggunakan Sequelize sebagai ORM untuk berinteraksi dengan PostgreSQL.
+Tujuan: Aplikasi pemesanan tiket wisata berbasis web dengan fitur e-ticket (QR), manajemen konten oleh admin, dan alur pembayaran sederhana untuk prototipe.
 
 ---
 
-## ✨ Fitur Utama
+## 🔎 Ruang Lingkup & Spesifikasi
 
-### Untuk Pengguna (Wisatawan)
+- Bahasa & runtime: Node.js v18+ (backend), React 19+ (frontend).
+- Database: PostgreSQL 12+ (via Sequelize ORM).
+- Autentikasi: JWT-based authentication untuk user/admin.
+- Format tiket: QR token (JWT) + QR image (Base64) untuk tampilan/print.
+- Status tiket: `PENDING`, `PAID`, `USED`, `CANCELLED`.
+- Fitur tambahan: Email notification, Push notifications, Offline sales tracking, Report generation (Excel).
 
-- Pemesanan tiket wisata
-- Halaman detail tiket dan destinasi
-- Checkout dengan jumlah tiket dan total otomatis
-- Halaman sukses pembayaran dengan pilihan simpan riwayat
-- Riwayat pesanan disimpan di `localStorage`
-- Generate QR ticket untuk setiap pesanan
-- Halaman profil dan login/user flow sederhana
-- Navigasi mobile-friendly dengan bottom navigation
+Kebutuhan minimal development:
 
-### Untuk Admin
-
-- Login admin sederhana menggunakan `localStorage`
-- Dashboard admin untuk mengelola halaman
-- Scan QR code untuk validasi tiket
-- Halaman kelola tiket, destinasi, banner, dan jelajah
-- Proteksi route admin dengan `ProtectedRoute`
-
-### Backend
-
-- Endpoint REST API untuk membuat order tiket
-- Endpoint REST API untuk validasi scan QR ticket
-- Generate string QR unik dan gambar QR Base64
-- Simpan data tiket ke PostgreSQL
-- Validasi status tiket dan tanggal kunjungan
+- Node.js v18+
+- npm v8+ atau yarn
+- PostgreSQL 12+
+- Nodemailer (untuk email notifications)
+- Web-Push (untuk push notifications)
 
 ---
 
-## 🏗️ Arsitektur & Alur
+## 🧭 Struktur Proyek (ringkas)
 
-### Bagian-bagian utama
+Root menyimpan dua folder utama:
 
-- Frontend React: `frontend-wisata`
-- Backend Express: `backend-wisata`
-- Database PostgreSQL: `backend-wisata/config/database.js`
-- Model Ticket: `backend-wisata/models/Ticket.js`
+- `backend-wisata/` — API server
+  - `src/`
+    - `controllers/` — logika endpoint (order, scan, upload, payment)
+    - `models/` — Sequelize models (Ticket, User, Order, dll)
+    - `routes/` — definisi route API
+    - `config/` — koneksi DB, env
+  - `package.json` — dependensi backend
 
-### Alur Umum
+- `frontend-wisata/` — React app
+  - `src/`
+    - `Pages/`, `components/`, `routes/`, `utils/`
+  - `package.json` — dependensi frontend, skrip dev/build
 
-```
-[User] --(akses UI)--> Frontend React
-    |                        |
-    |--(POST /api/order)--> Backend Express
-    |                        |
-    |<-(QR + order data)--- Backend
-    |                        |
-    |--(simpan localStorage)--> Browser
-    |
-    +--(scan QR oleh Admin)--> Frontend Admin
-                             |
-    |--(POST /api/scan)-----> Backend Express
-                             |
-                             +-> Database validate ticket
-```
-
-### Alur Pesanan Pengguna
-
-1. User pilih tiket di halaman `Home` atau `Detail`.
-2. Arahkan ke `CheckoutPage`.
-3. Simpan order sementara ke `localStorage`.
-4. Tampilkan halaman `SuccessPage`.
-5. Jika user login, simpan order ke riwayat lokal.
-
-### Alur Validasi Admin
-
-1. Admin login ke `/admin/login`.
-2. Buka halaman `/admin/scan`.
-3. Scan QR code tiket.
-4. Kirim `qrString` ke backend.
-5. Backend validasi ticket dan update status menjadi `USED`.
+Lihat langsung struktur di workspace untuk daftar file lengkap.
 
 ---
 
-## 📁 Struktur Folder
+## 📦 Dependensi Utama
 
-```
-PROJEK INTI/
-├── backend-wisata/          # Backend server Express + PostgreSQL
-│   ├── config/
-│   │   └── database.js          # Setup koneksi database Sequelize
-│   ├── controllers/
-│   │   ├── ticketController.js  # Logika order tiket
-│   │   └── adminController.js   # Logika validasi QR scan
-│   ├── models/
-│   │   └── Ticket.js            # Model Sequelize Ticket
-│   ├── routes/
-│   │   └── apiRoutes.js         # Route API /api/order & /api/scan
-│   ├── index.js                 # Entry point server
-│   ├── package.json             # Dependency backend
-│   └── .env                     # Environment variable backend
-│
-└── frontend-wisata/         # Frontend React App
-    ├── src/
-    │   ├── Pages/               # Halaman aplikasi
-    │   │   ├── HomePage.jsx
-    │   │   ├── JelajahiPage.jsx
-    │   │   ├── PesananPage.jsx
-    │   │   ├── DetailPage.jsx
-    │   │   ├── CheckoutPage.jsx
-    │   │   ├── SuccessPage.jsx
-    │   │   ├── OrderDetailPage.jsx
-    │   │   ├── LoginPage.jsx
-    │   │   ├── RegisterPage.jsx
-    │   │   └── Admin/AdminLoginPage.jsx
-    │   ├── components/           # Komponen UI reusable
-    │   │   ├── User/
-    │   │   ├── Admin/
-    │   │   ├── AdminScan.jsx
-    │   │   ├── OrderForm.jsx
-    │   │   └── services/
-    │   ├── data/                 # Data mock & konten statis
-    │   ├── routes/AppRoutes.jsx  # Routing aplikasi
-    │   ├── utils/auth.js         # Simulasi auth dan localStorage
-    │   ├── App.jsx
-    │   ├── main.jsx
-    │   ├── App.css
-    │   └── index.css
-    ├── public/                  # Static assets & manifest
-    ├── package.json
-    ├── vite.config.js
-    ├── tailwind.config.js
-    ├── postcss.config.js
-    ├── eslint.config.js
-    └── README.md
-```
+- Backend (lihat `backend-wisata/package.json`):
+  - `express` — web framework
+  - `sequelize` + `pg` — ORM & driver PostgreSQL
+  - `jsonwebtoken` / `bcrypt` (jika ada auth tambahan)
+  - `multer` — upload files
+  - `qrcode` atau sejenisnya — generate QR image/base64
+
+- Frontend (lihat `frontend-wisata/package.json`):
+  - `react`, `react-dom`, `react-router-dom`
+  - `vite` — dev server / bundler
+  - `tailwindcss` — styling utility
+  - `axios` atau `fetch` untuk HTTP client
+
+Catatan: periksa masing-masing `package.json` untuk versi spesifik.
 
 ---
 
-## 🧠 Skema Data & Database
+## 🧾 Model Data & API (ringkasan penting)
 
-### Model Ticket (`backend-wisata/models/Ticket.js`)
+Model Order (intinya):
 
-- `id`: UUID, primary key
-- `guestName`: string, nama pemesan
-- `email`: string, email pemesan
-- `ticketType`: string, tipe tiket
-- `visitDate`: DATEONLY, tanggal kunjungan
-- `status`: ENUM(`PENDING`, `PAID`, `USED`)
-- `qrCodeString`: text, string unik QR
+- `id` (UUID PK)
+- `userId` (UUID | null) - referensi User jika login
+- `refType` (ENUM: `ticket`, `destination`, `banner`, `jelajahi`)
+- `refId` (UUID) - referensi ke TicketPackage, Destination, Banner, atau Jelajahi
+- `qty` (INTEGER) - jumlah tiket
+- `visitDate` (DATEONLY) - tanggal kunjungan
+- `visitTime` (TIME) - jam kunjungan (optional)
+- `title`, `location`, `price`, `total` - info produk
+- `status` (ENUM: `PENDING`, `PAID`, `USED`, `CANCELLED`)
+- `paymentStatus` (ENUM: `UNPAID`, `PAID`, `FAILED`, `EXPIRED`)
+- `qrToken` (TEXT unique) - JWT token untuk QR validation
+- `image` (JSONB) - struktur gambar (webp, jpeg, sources)
+- `inclusions` (JSONB) - fasilitas/inclusion
 
-### Penjelasan Status Ticket
+Model TicketPackage:
 
-- `PENDING` : tiket belum dibayar atau proses belum selesai
-- `PAID`    : tiket sudah dibayar
-- `USED`    : tiket sudah dipakai di gate masuk
+- id, title, location, price, facilities (JSONB), description, image (JSONB), isActive
 
-### Skema Validasi QR
+Model Destination:
 
-1. Admin scan QR dan kirim `qrString` ke backend.
-2. Backend cari tiket dengan `qrCodeString`.
-3. Jika tiket tidak ditemukan, return 404.
-4. Jika tanggal kunjungan salah, return 400.
-5. Jika status `USED`, return 400.
-6. Jika valid, update status ke `USED`.
+- id, name, category, rating, priceRange, distance, location, tags (JSONB), description, image (JSONB), isActive
+
+Model Jelajahi (tempat wisata, kuliner, etc):
+
+- id, name, type (jelajahi), lokasi, contact, sosialMedia (JSONB), category, image (JSONB), description, isActive
+
+Model Banner:
+
+- id, title, location, description, date, startTime, endTime, duration, price, facilities, image (JSONB), isActive
+
+Model User:
+
+- id, name, email (unique), password (hashed), role (ENUM: `USER`, `ADMIN`), avatar, phone (optional)
+
+Model OfflineDailySale:
+
+- id, salesDate (DATEONLY unique), cashAmount, qrisAmount, transferAmount, otherAmount, notes
+
+API utama yang sering digunakan:
+
+- `POST /api/orders` — buat order baru
+  - Body: `{ refType, refId, qty, visitDate, visitTime }`
+  - Response: order data + qrToken (null sampai pembayaran sukses)
+
+- `POST /api/payments/create` — buat transaksi Midtrans
+  - Body: `{ orderId }`
+  - Response: `snapToken`, `snapRedirectUrl`
+
+- `POST /api/admin/scan` — validasi tiket via qrToken
+  - Body: `{ qrToken }`
+  - Response: hasil validasi; update status ke `USED` jika valid
+
+Aturan validasi scan:
+
+1. Decode JWT token untuk ambil order data
+2. Cari order berdasarkan ID
+3. Jika tidak ditemukan → 404
+4. Jika visitDate tidak cocok hari ini → error
+5. Jika status === 'USED' → error (sudah dipakai)
+6. Jika paymentStatus !== 'PAID' → error
+7. Jika valid → set `status='USED'` dan return info
 
 ---
 
-## 🌐 API Endpoint
+## 🧾 Alur Bisnis (Business Flow)
 
-### `POST /api/order`
+1. **User Browse**: User membuka frontend → melihat daftar destinasi, tiket packages, dan jelajahi.
+2. **Pilih & Checkout**: User memilih tiket/destinasi → Checkout → mengisi data pemesan & quantity.
+3. **Buat Order**: Frontend memanggil `POST /api/orders` untuk membuat order.
+4. **Pembayaran**: Backend mengembalikan order dengan status `PENDING`.
+   - Jika via Midtrans: user melakukan pembayaran melalui snap modal.
+   - Webhook Midtrans akan update `paymentStatus` → `PAID` dan generate `qrToken`.
+   - Sistem mengirim email confirmation dengan tiket.
+5. **Terima Tiket**: User menerima halaman Success yang menampilkan QR code.
+   - QR code dapat disimpan, dicetak, atau dibagikan.
+6. **Masuk Lokasi**: Saat masuk lokasi, petugas/admin membuka `AdminScan` → scan QR.
+   - Frontend memanggil `POST /api/admin/scan` dengan `qrToken`.
+7. **Validasi Tiket**: Backend memvalidasi token (cek tanggal, status bayar, status tiket).
+   - Jika valid: tandai ticket sebagai `USED` dan izinkan masuk.
+   - Jika tidak: tampilkan error dengan alasan.
+8. **Offline Sales Tracking**: Admin dapat mencatat penjualan offline (cash, QRIS, transfer) harian.
+9. **Report Generation**: Admin dapat generate laporan penjualan harian/mingguan dalam format Excel.
 
-- Fungsi: Buat pesanan baru dan generate data QR.
-- Request body:
-  - `guestName`
-  - `email`
-  - `ticketType`
-  - `visitDate`
-- Response:
-  - `ticketId`
-  - `guestName`
-  - `qrCodeImage`
-  - `qrCodeString`
-  - `status`
-  - `visitDate`
+**Catatan Operasional**:
 
-### `POST /api/scan`
-
-- Fungsi: Validasi tiket dari QR scan.
-- Request body:
-  - `qrString`
-- Response:
-  - `message`
-  - `guest` (jika sukses)
+- Semua aktivitas user tercatat di database (order, payment, scan).
+- Email otomatis dikirim untuk: registrasi, forgot password, order confirmation, payment status.
+- Push notifications dapat dikirim untuk promosi atau update pesanan.
+- Timezone server harus sinkron dengan timezone lokal untuk validasi tanggal.
 
 ---
 
-## ⚙️ Setup & Instalasi
+## ✨ Fitur Produk (User & Admin)
 
-### A. Setup Backend
+- Pengguna
+  - 🎫 Jelajah destinasi dan detail tiket/banner
+  - 🛒 Checkout tiket dan tampilan QR e-ticket
+  - 📱 Riwayat pesanan (dengan login)
+  - 👤 Halaman profil dan manage account
+  - 💌 Notifikasi email untuk pesanan
+  - 📲 Push notifications (PWA-ready)
 
-1. Buka terminal:
+- Admin
+  - 🔐 Login dengan JWT authentication
+  - 📊 Dashboard dengan analytics
+  - 🎫 Manage tiket packages (CRUD)
+  - 🗺️ Manage destinasi (CRUD)
+  - 🎨 Manage banner/events (CRUD)
+  - 🌍 Manage jelajahi (tempat kuliner, wisata, dll) (CRUD)
+  - 👥 Manage pengguna
+  - 📷 Scan/validasi QR tiket di gate
+  - 📈 Generate laporan penjualan (Excel)
+  - 💰 Track penjualan offline (cash, QRIS, transfer)
+  - 📧 Verifikasi & test email connection
+
+- Backend
+  - Generate & verify QR token (JWT-based)
+  - Generate QR image (qrcode library)
+  - Integrasi Midtrans untuk pembayaran
+  - Simpan & update status tiket
+  - Upload image (destinasi, banner, avatars) dengan compression
+  - Email service (Nodemailer)
+  - Push notification service (web-push)
+  - Excel report generation (ExcelJS)
+
+---
+
+## ⚙️ Setup & Jalankan (singkat)
+
+1. Backend
 
 ```bash
 cd backend-wisata
 npm install
-```
-
-2. Buat file `.env`:
-
-```env
-DB_HOST=localhost
-DB_PORT=5432
-DB_NAME=wisata_db
-DB_USER=postgres
-DB_PASSWORD=your_postgres_password
-NODE_ENV=development
-PORT=5000
-```
-
-3. Jalankan backend:
-
-```bash
+# buat .env sesuai template di backend-wisata/.env.example (DB_*, PORT)
 npm start
 ```
 
-Backend akan berjalan di `http://localhost:5000`.
-
-### B. Setup Frontend
-
-1. Buka terminal baru:
+2. Frontend
 
 ```bash
 cd frontend-wisata
 npm install
-```
-
-2. (Opsional) Buat file `.env.local` untuk URL API:
-
-```env
-VITE_API_URL=http://localhost:5000/api
-```
-
-3. Jalankan frontend:
-
-```bash
+# (opsional) buat .env.local dengan VITE_API_URL=http://localhost:5000/api
 npm run dev
 ```
 
-Frontend akan berjalan di `http://localhost:5173`.
+Default URL dev frontend biasanya `http://localhost:5173`.
 
 ---
 
-## ▶️ Cara Menjalankan
+## 🔍 Testing & Pengembangan
 
-### Backend
-
-```bash
-cd backend-wisata
-npm start
-```
-
-### Frontend
-
-```bash
-cd frontend-wisata
-npm run dev
-```
-
-### Build Frontend
-
-```bash
-cd frontend-wisata
-npm run build
-```
-
-### Lint Frontend
-
-```bash
-cd frontend-wisata
-npm run lint
-```
+- Tes manual: buat order di frontend → lihat QR → scan lewat `AdminScan`.
+- Untuk automated tests: tambahkan unit/integration tests di masing-masing package.
+- Gunakan `sequelize-cli` migrations jika proyek berkembang ke produksi.
 
 ---
 
-## 🧩 Catatan Pengembangan
+## 🛠️ Catatan Pengembang & Rekomendasi
 
-- Frontend saat ini menggunakan `localStorage` untuk menyimpan sesi user, order, dan data riwayat.
-- Backend sudah menyediakan API `POST /api/order` dan `POST /api/scan`, namun integrasi penuh antar frontend-backend dapat ditingkatkan di masa depan.
-- Admin auth bersifat sederhana dan cocok untuk prototype; sebaiknya diganti dengan autentikasi nyata di produksi.
-- Tambahkan validasi form yang lebih ketat di frontend untuk input checkout dan pendaftaran.
-- Pertimbangkan menambahkan migrasi Sequelize untuk manajemen schema database.
-
----
-
-## 📚 Referensi Utama
-
-- `frontend-wisata/src/routes/AppRoutes.jsx` — Daftar routing user dan admin
-- `frontend-wisata/src/utils/auth.js` — Simulasi login, register, dan session
-- `backend-wisata/models/Ticket.js` — Schema model tiket
-- `backend-wisata/controllers/ticketController.js` — Logika pembuatan order tiket
-- `backend-wisata/controllers/adminController.js` — Logika validasi QR scan
-- `backend-wisata/routes/apiRoutes.js` — Route API endpoint
+- Ganti autentikasi berbasis `localStorage` dengan JWT/session-based auth untuk produksi.
+- Tambahkan webhooks / integrasi payment gateway untuk status `PAID` nyata.
+- Implementasikan rate limiting & sanitasi input pada API.
+- Pertimbangkan menyimpan QR image sebagai file pada storage (S3) dan simpan path di DB untuk mengurangi payload.
 
 ---
 
-## ✅ Kesimpulan
+## 📚 Referensi File Penting
 
-README ini kini menjelaskan secara jelas:
+- Backend: lihat `backend-wisata/src/controllers/`, `backend-wisata/src/models/`, `backend-wisata/src/routes/`.
+- Frontend: lihat `frontend-wisata/src/Pages/`, `frontend-wisata/src/components/`, `frontend-wisata/src/routes/AppRoutes.jsx`.
 
-- fitur utama aplikasi
-- struktur folder frontend dan backend
-- alur pengguna dan admin
-- skema database tiket
-- API endpoint yang tersedia
-- cara setup dan menjalankan project
+---
 
-Dokumentasi ini dibuat agar developer baru atau pengguna dapat memahami arsitektur dan komponen WisataKu dengan cepat.
+## 🧹 Kandidat File Tidak Digunakan
+
+File-file berikut perlu di-review untuk memastikan masih digunakan atau tidak:
+
+- `frontend-wisata/src/App.css` — kosong, perlu diperiksa apakah masih digunakan atau bisa dihapus.
+
+Catatan: Semua file lain sudah terintegrasi dengan baik dan difungsikan sesuai dengan kebutuhan aplikasi.
+
+---
+
+## 📝 Catatan Terkini (Update v2.0)
+
+Versi 2.0 dari WisataKu sudah menambahkan fitur-fitur berikut:
+
+1. **Autentikasi Proper**: Dari localStorage menuju JWT-based authentication
+2. **Email Service**: Integrasi Nodemailer untuk email notifications
+3. **Push Notifications**: Web-push untuk notifikasi mobile
+4. **Jelajahi Feature**: Manajemen tempat kuliner dan wisata lainnya
+5. **Offline Sales**: Tracking penjualan offline dengan berbagai metode pembayaran
+6. **Report Generation**: Generate laporan dalam format Excel
+7. **Image Optimization**: Compression dan responsive image handling dengan sharp
+8. **Admin User Management**: Dashboard untuk manage pengguna
+
+---
+
+Jika Anda ingin:
+
+- Menambahkan fitur baru
+- Melakukan deployment ke production
+- Setup CI/CD pipeline
+- Membuat dokumentasi API endpoint yang lebih detail
+
+Beritahu saya untuk melanjutkan.

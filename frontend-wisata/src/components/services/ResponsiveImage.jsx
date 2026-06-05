@@ -1,49 +1,68 @@
-// src/components/ResponsiveImage.jsx
+// src/components/services/ResponsiveImage.jsx
+
+import { assetUrl } from "../../utils/assetUrl";
+
+const getUrl = (url) => {
+  if (!url) return "";
+  return assetUrl(url);
+};
 
 const ResponsiveImage = ({ imageSet, alt, className }) => {
-  // Jika data imageSet belum siap/kosong, render fallback kosong atau skeleton
-  if (!imageSet)
+  // Kalau image kosong/null
+  if (!imageSet) {
     return <div className={`bg-gray-200 animate-pulse ${className}`}></div>;
+  }
+
+  // Kalau imageSet berupa string, misalnya hasil import lokal
+  if (typeof imageSet === "string") {
+    return (
+      <img
+        src={getUrl(imageSet)}
+        alt={alt || "Image"}
+        className={className}
+        loading="lazy"
+        decoding="async"
+      />
+    );
+  }
 
   return (
     <picture>
-      {/* 1. Format Utama (WebP): Browser modern (Chrome, Edge, Firefox) akan memilih ini */}
       {imageSet.webp && (
         <source
           type="image/webp"
           srcSet={`
-            ${imageSet.webp.sm} 400w,
-            ${imageSet.webp.md} 800w,
-            ${imageSet.webp.lg} 1200w
+            ${getUrl(imageSet.webp.sm)} 400w,
+            ${getUrl(imageSet.webp.md)} 800w,
+            ${getUrl(imageSet.webp.lg)} 1200w
           `}
-          // 'sizes' memberi tahu browser estimasi ukuran gambar di layar.
-          // Misalnya: Di HP (max-width: 768px), gambar akan memakan 100vw (100% lebar layar).
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
         />
       )}
 
-      {/* 2. Format Cadangan (JPEG/PNG): Untuk browser jadul (seperti Safari lama atau IE) */}
       {imageSet.jpeg && (
         <source
           type="image/jpeg"
           srcSet={`
-            ${imageSet.jpeg.sm} 400w,
-            ${imageSet.jpeg.md} 800w,
-            ${imageSet.jpeg.lg} 1200w
+            ${getUrl(imageSet.jpeg.sm)} 400w,
+            ${getUrl(imageSet.jpeg.md)} 800w,
+            ${getUrl(imageSet.jpeg.lg)} 1200w
           `}
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
         />
       )}
 
-      {/* 3. Tag Img Fundamental: 
-          Wajib ada! Jika browser gagal membaca <source> di atas, 
-          atau JS dimatikan, ia akan merender ini. */}
       <img
-        src={imageSet.jpeg?.md || imageSet} // Default fallback ke resolusi Medium JPEG
-        alt={alt}
+        src={
+          getUrl(imageSet.jpeg?.md) ||
+          getUrl(imageSet.webp?.md) ||
+          getUrl(imageSet.jpeg?.sm) ||
+          getUrl(imageSet.webp?.sm)
+        }
+        alt={alt || imageSet.alt || "Image"}
         className={className}
-        loading="lazy" // Penting: Gambar hanya di-load saat mau muncul di layar (Lazy Loading)
-        decoding="async" // Mencegah proses decode gambar mengganggu render UI
+        loading="lazy"
+        decoding="async"
       />
     </picture>
   );

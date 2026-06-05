@@ -1,91 +1,51 @@
-const DUMMY_USER = {
-  email: "Samsul@gmail.com",
-  password: "123456",
-  name: "Samsul",
+// src/utils/auth.js
+
+// SIMPAN DATA LOGIN DARI BACKEND
+export const saveAuth = ({ token, user }) => {
+  localStorage.setItem("token", token);
+  localStorage.setItem("user", JSON.stringify(user));
 };
 
-const DUMMY_Admin = {
-  email: "Admin@gmail.com",
-  password: "123456",
-  name: "ADMIN",
+// AMBIL TOKEN
+export const getToken = () => {
+  return localStorage.getItem("token");
 };
 
-export const getUsers = () => {
-  return JSON.parse(localStorage.getItem("users")) || [];
-};
-
-export const saveUsers = (users) => {
-  localStorage.setItem("users", JSON.stringify(users));
-};
-
-export const registerUser = (newUser) => {
-  const users = getUsers();
-
-  const exists = users.find((u) => u.email === newUser.email);
-  if (exists) {
-    return { success: false, message: "Email sudah terdaftar" };
-  }
-
-  users.push(newUser);
-  saveUsers(users);
-
-  return { success: true };
-};
-
-// Login
-export const loginUser = (email, password) => {
-  if (email === DUMMY_USER.email && password === DUMMY_USER.password) {
-    localStorage.setItem("user", JSON.stringify(DUMMY_USER));
-    return { success: true };
-  }
-
-  return {
-    success: false,
-    message: "Email atau password salah",
-  };
-};
-
-// GET USER
+// AMBIL USER LOGIN
 export const getCurrentUser = () => {
-  return JSON.parse(localStorage.getItem("user"));
+  const user = localStorage.getItem("user");
+  return user ? JSON.parse(user) : null;
 };
 
-export const logoutUser = () => {
+// CEK APAKAH USER LOGIN
+export const isLoggedIn = () => {
+  return !!getToken() && !!getCurrentUser();
+};
+
+// CEK APAKAH ADMIN
+export const isAdmin = () => {
+  const user = getCurrentUser();
+  return user?.role === "ADMIN";
+};
+
+// LOGOUT SEMUA ROLE
+export const logout = () => {
+  localStorage.removeItem("token");
   localStorage.removeItem("user");
 };
 
-// 🔥 DEBUG HELPER
+// ALIAS LAMA BIAR KODE LAMA TIDAK LANGSUNG ERROR
+export const logoutUser = logout;
+
+// GUEST MODE
 export const setGuestMode = () => {
-  localStorage.removeItem("user");
+  logout();
 };
 
-export const setLoginMode = () => {
-  localStorage.setItem("user", JSON.stringify(DUMMY_USER));
-};
-
-// ADMIN
+// ADMIN HELPER
 export const getAdmin = () => {
-  return JSON.parse(localStorage.getItem("admin"));
+  const user = getCurrentUser();
+  return user?.role === "ADMIN" ? user : null;
 };
 
-export const setAdminSession = (data) => {
-  localStorage.setItem("admin", JSON.stringify(data));
-};
-
-export const logoutAdmin = () => {
-  localStorage.removeItem("admin");
-};
-
-export const setAdminLoginMode = () => {
-  localStorage.setItem("admin", JSON.stringify(DUMMY_Admin));
-};
-
-//  Console untuk cek
-//  login
-// localStorage.setItem("user", JSON.stringify({
-//   email: "test@gmail.com",
-//   name: "Samsul"
-// }));
-
-//  LE guest
-// localStorage.removeItem("user");
+export const logoutAdmin = logout;

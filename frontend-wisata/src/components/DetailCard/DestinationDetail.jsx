@@ -155,7 +155,7 @@ const DestinationDetail = ({ data }) => {
           <div className="bg-white rounded-[20px] border border-black/[0.07] px-4 py-3.5 flex items-center justify-between">
             <div>
               <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wide">
-                Harga per orang
+                Harga per Pax
               </p>
               <p className="text-[22px] font-extrabold text-[#008080] mt-0.5">
                 Rp {data.price.toLocaleString("id-ID")}
@@ -170,7 +170,7 @@ const DestinationDetail = ({ data }) => {
             navigate("/checkout", {
               state: {
                 data,
-                type: "Destination",
+                type: "destination",
               },
             })
           }

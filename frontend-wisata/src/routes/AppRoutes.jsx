@@ -10,38 +10,52 @@ import PesananPage from "../Pages/PesananPage";
 import JelajahiPage from "../Pages/JelajahiPage";
 import DetailPage from "../Pages/DetailPage";
 import ProfilePage from "../Pages/ProfilePage";
+import AboutUsPage from "../Pages/AboutUsPage";
+import CopyrightFooter from "../components/User/CopyrightFooter";
 
 // -- AUTH USER --
 import { getCurrentUser, getAdmin } from "../utils/auth";
 import LoginPage from "../Pages/LoginPage";
 import RegisterPage from "../Pages/RegisterPage";
+import ForgotPasswordPage from "../Pages/ForgotPasswordPage";
 // --- Checkout & Success (setelah booking) ---
 import CheckoutPage from "../Pages/CheckoutPage";
 import SuccessPage from "../Pages/SuccessPage";
 import OrderDetailPage from "../Pages/OrderDetailPage";
+
 // --- ADMIN ---
-import AdminLoginPage from "../Pages/admin/AdminLoginPage";
+// import AdminLoginPage from "../Pages/admin/AdminLoginPage";
 import AdminDashboard from "../components/Admin/AdminDashboard";
-import AdminScan from "../components/AdminScan";
+import AdminScan from "../components/Admin/AdminScan";
 import DashboardHome from "../components/Admin/DashboardHome";
 import KelolaTiket from "../components/Admin/KelolaTiket";
 import KelolaDestinasi from "../components/Admin/KelolaDestinasi";
 import Banner from "../components/Admin/Banner";
 import KelolaJelajahi from "../components/Admin/KelolaJelajahi";
+import KelolaUser from "../components/Admin/KelolaUser";
 
 // ==========================================
 // 1. LAYOUT PUBLIK (Khusus User)
 // ==========================================
 const PublicLayout = () => {
+  const location = useLocation();
+
+  // Daftar path yang menyembunyikan BottomNav
+  const hideNavPaths = ["/checkout", "/success"];
+  const isDetailPage = location.pathname.startsWith("/detail/");
+  const shouldHideNav =
+    hideNavPaths.includes(location.pathname) || isDetailPage;
   return (
     <div className="min-h-screen bg-gray-50 text-gray-800 font-sans relative">
       {/* AREA KONTEN: Hapus 'container mx-auto' agar header lengkung tetap full-screen */}
       <div className="pb-4">
         <Outlet />
       </div>
-
+      <div className={shouldHideNav ? "" : "pb-20"}>
+        <CopyrightFooter />
+      </div>
       {/* NAVBAR BAWAH: Otomatis muncul di semua halaman public */}
-      <BottomNav />
+      {!shouldHideNav && <BottomNav />}
     </div>
   );
 };
@@ -65,14 +79,14 @@ const UserRoute = ({ children }) => {
 // ==========================================
 const ProtectedRoute = ({ children }) => {
   const admin = getAdmin();
+  const location = useLocation();
 
   if (!admin) {
-    return <Navigate to="/admin/login" replace />;
+    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   }
 
   return children;
 };
-
 // ==========================================
 // 3. ADMIN WRAPPER
 // ==========================================
@@ -96,16 +110,15 @@ const AppRoutes = () => {
       {/* Pengunjung biasa bisa akses tanpa login */}
       <Route element={<PublicLayout />}>
         <Route path="/" element={<HomePage />} />
-        <Route path="/pesanan" element={<PesananPage />} />
         <Route path="/jelajahi" element={<JelajahiPage />} />
         <Route path="/detail/:type/:id" element={<DetailPage />} />
         <Route path="/checkout" element={<CheckoutPage />} />
         <Route path="/success" element={<SuccessPage />} />
         <Route path="/order-detail" element={<OrderDetailPage />} />
         <Route path="/register" element={<RegisterPage />} />
-
-        {/* LOGIN ADMIN */}
-        <Route path="/admin/login" element={<AdminLoginPage />} />
+        <Route path="/order-detail/:id" element={<OrderDetailPage />} />
+        <Route path="/about" element={<AboutUsPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
         {/* Protected Routes */}
         <Route
@@ -113,6 +126,15 @@ const AppRoutes = () => {
           element={
             <UserRoute>
               <ProfilePage />
+            </UserRoute>
+          }
+        />
+
+        <Route
+          path="/pesanan"
+          element={
+            <UserRoute>
+              <PesananPage />
             </UserRoute>
           }
         />
@@ -169,6 +191,14 @@ const AppRoutes = () => {
         element={
           <AdminRoute activeMenu="jelajahi">
             <KelolaJelajahi />
+          </AdminRoute>
+        }
+      />
+      <Route
+        path="/admin/users"
+        element={
+          <AdminRoute activeMenu="users">
+            <KelolaUser />
           </AdminRoute>
         }
       />

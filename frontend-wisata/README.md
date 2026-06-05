@@ -1,6 +1,6 @@
-# 🎨 Frontend WisataKu - Progressive Web App
+# 🎨 Frontend WisataKu - Progressive Web App (v2.0)
 
-**Frontend WisataKu** adalah aplikasi React yang responsif dan modern untuk pemesanan tiket wisata. Dibangun dengan teknologi terkini untuk memberikan pengalaman pengguna terbaik di semua perangkat.
+**Frontend WisataKu** adalah aplikasi React modern yang responsif untuk pemesanan tiket wisata. Dibangun dengan teknologi terkini untuk memberikan pengalaman pengguna terbaik di semua perangkat, dengan fitur PWA (Progressive Web App), offline support, dan UI yang intuitif.
 
 ---
 
@@ -14,7 +14,6 @@
 - [Komponen Utama](#-komponen-utama)
 - [Routing](#-routing)
 - [Styling](#-styling)
-- [Data Management](#-data-management)
 
 ---
 
@@ -22,51 +21,78 @@
 
 ### 🎯 User Interface
 
-- **Responsive Design** - Mobile-first design yang sempurna di semua ukuran
-- **Modern UI/UX** - TailwindCSS untuk styling yang konsisten
-- **Dark Mode Ready** - Siap untuk implementasi dark mode
+- **Responsive Design** - Mobile-first design yang sempurna di semua ukuran (320px - 2560px)
+- **Modern UI/UX** - TailwindCSS untuk styling yang konsisten & maintainable
+- **Dark Mode Ready** - Siap untuk implementasi dark mode di masa depan
 - **Loading Optimization** - Lazy loading untuk gambar dan komponen
+- **Skeleton Loaders** - UX yang lebih baik saat loading data
 
 ### 🎫 Fitur Pemesanan
 
-- **Browse Tiket & Destinasi** - Lihat paket tiket dan destinasi wisata yang tersedia
-- **Detail Page** - Informasi lengkap tiket/destinasi sebelum pesan
-- **Checkout** - Proses pemesanan dengan input quantity dan total harga
+- **Browse Tiket & Destinasi** - Lihat paket tiket, destinasi wisata, dan jelajahi yang tersedia
+- **Detail Page** - Informasi lengkap dengan image carousel & deskripsi sebelum pesan
+- **Checkout** - Proses pemesanan interaktif dengan input quantity dan kalkulasi harga real-time
+- **Payment Integration** - Integrasi Midtrans Snap untuk pembayaran yang aman
 - **Generate QR Code** - QR code unik untuk setiap pemesanan sukses
 - **Riwayat Pesanan** - Lihat semua pesanan Anda (user login)
-- **Order Tracking** - Email & simpan order otomatis
+- **Order Tracking** - Email & simpan order otomatis ke database
 
 ### 🗺️ Jelajahi Destinasi
 
-- **Lihat Destinasi** - Daftar wisata dan kuliner lokal
-- **Filter Kategori** - Cari berdasarkan tipe destinasi
-- **Rating & Reviews** - Lihat rating dari destinasi
-- **Detail Lengkap** - Informasi detail setiap lokasi
+- **Lihat Destinasi** - Daftar lengkap wisata, kuliner lokal, dan tempat menarik lainnya
+- **Filter Kategori** - Cari berdasarkan tipe (Pantai, Pegunungan, Kafe, Restoran, dll)
+- **Search Functionality** - Pencarian real-time untuk destinasi
+- **Rating & Reviews** - Lihat rating dari setiap destinasi
+- **Detail Lengkap** - Informasi kontak, social media, lokasi exact
+
+### 👤 User Account
+
+- **Registration** - Pendaftaran akun dengan validasi email
+- **Login/Logout** - Autentikasi JWT untuk session management
+- **Profile Management** - Edit profile, avatar, contact info
+- **Forgot Password** - Reset password dengan OTP verification
+- **Order History** - Lihat semua pesanan yang sudah dibuat
 
 ### 📱 Progressive Web App
 
 - **Installable** - Install di home screen seperti native app
-- **Offline Support** - Tetap berfungsi tanpa internet
+- **Offline Support** - Tetap berfungsi tanpa internet (caching)
 - **Fast Loading** - Service worker untuk performa maksimal
-- **Push Notifications** - Notifikasi untuk update (planned)
+- **Push Notifications** - Notifikasi untuk update pesanan & promosi
+- **App Shell** - Instant load dengan cached resources
+
+### 🎨 Admin Panel
+
+- **Dashboard** - Analytics & overview penjualan
+- **Manage Tickets** - CRUD ticket packages
+- **Manage Destinations** - CRUD destinasi wisata
+- **Manage Jelajahi** - CRUD tempat kuliner/wisata lokal
+- **Manage Banners** - CRUD event/promotion banners
+- **Manage Users** - Admin dapat manage user accounts
+- **QR Scanner** - Real-time scan tiket dengan kamera
+- **Reports** - View & export sales reports
 
 ---
 
 ## 🛠️ Tech Stack
 
 ```
-React 19.2.0            → UI Framework terbaru
-Vite 7.2.4              → Build tool super cepat (ESM native)
-TailwindCSS 3.4.17      → Utility-first CSS framework
-React Router 7.12.0     → Client-side routing
-Axios 1.13.2            → HTTP client untuk API calls
-React Icons 5.6.0       → SVG icon library (6000+ icons)
-qrcode.react 3.1.4      → QR code generation untuk tiket
-React QR Scanner 2.5.1  → QR code scanner dari kamera
-Vite PWA Plugin 1.2.0   → Progressive Web App support
-PostCSS 8.5.6           → CSS processing
-ESLint 9.39.1           → Code linting
-Autoprefixer 10.4.23    → CSS vendor prefixing
+Frontend Stack:
+├── React 19.2.0              → UI Framework terbaru dengan hooks
+├── React Router 7.12.0       → Client-side routing
+├── Vite 7.2.4                → Build tool super cepat (ESM native)
+├── TailwindCSS 3.4.17        → Utility-first CSS framework
+├── Axios 1.13.2              → HTTP client dengan interceptors
+├── QRCode.react 4.2.0        → QR code generation untuk tiket
+├── React QR Scanner 2.5.1    → QR code scanner dari kamera
+├── React Icons 5.6.0         → SVG icons library (6000+ icons)
+├── Vite PWA Plugin 1.2.0     → Progressive Web App support
+└── PostCSS + Autoprefixer    → CSS processing & vendor prefixes
+
+Dev Tools:
+├── ESLint 9.39.1             → Code quality & linting
+├── Tailwind IntelliSense     → IDE support untuk Tailwind
+└── Vite dev server           → HMR (Hot Module Reload)
 ```
 
 ---
@@ -76,56 +102,95 @@ Autoprefixer 10.4.23    → CSS vendor prefixing
 ```
 frontend-wisata/
 ├── src/
-│   ├── Pages/                    # 📄 Halaman Utama
-│   │   ├── HomePage.jsx          → Home dengan banner & tiket
-│   │   ├── JelajahiPage.jsx      → Jelajahi destinasi
-│   │   └── PesananPage.jsx       → Riwayat pesanan
+│   ├── Pages/                           # 📄 Halaman (Route Components)
+│   │   ├── HomePage.jsx                 → Home dengan banner, tiket, promosi
+│   │   ├── JelajahiPage.jsx            → Jelajahi destinasi & kuliner
+│   │   ├── DetailPage.jsx              → Detail tiket/destinasi (dynamic)
+│   │   ├── CheckoutPage.jsx            → Checkout & input quantity
+│   │   ├── SuccessPage.jsx             → Konfirmasi pesanan + QR code
+│   │   ├── PesananPage.jsx             → Riwayat pesanan user
+│   │   ├── OrderDetailPage.jsx         → Detail order dengan QR
+│   │   ├── ProfilePage.jsx             → User profile & settings
+│   │   ├── LoginPage.jsx               → Login form
+│   │   ├── RegisterPage.jsx            → Registration form
+│   │   ├── ForgotPasswordPage.jsx      → Password reset
+│   │   ├── AboutUsPage.jsx             → About halaman
+│   │   └── Admin/                      → Admin Pages
+│   │       ├── DashboardHome.jsx       → Admin dashboard home
+│   │       ├── KelolaTiket.jsx         → Manage tickets
+│   │       ├── KelolaDestinasi.jsx     → Manage destinations
+│   │       ├── KelolaJelajahi.jsx      → Manage jelajahi
+│   │       ├── KelolaUser.jsx          → Manage users
+│   │       └── Banner.jsx              → Manage banners
 │   │
-│   ├── components/               # 🧩 Komponen Reusable
-│   │   ├── User/                 → User interface components
-│   │   │   ├── Banner.jsx        → Slider/carousel banner
-│   │   │   ├── TicketCard.jsx    → Kartu tiket paket
-│   │   │   ├── DestinationCard.jsx → Kartu destinasi
-│   │   │   ├── BottomNav.jsx     → Bottom nav (mobile) & sidebar (desktop)
-│   │   │   └── Banner.jsx        → Banner hero dengan gradient
-│   │   ├── Admin/                → Admin panel components
-│   │   │   ├── AdminDashboard.jsx   → Layout admin
-│   │   │   ├── DashboardHome.jsx    → Home dashboard
-│   │   │   ├── KelolaTiket.jsx      → CRUD tiket
-│   │   │   ├── LapakIklan.jsx       → Manage lapak
-│   │   │   ├── Iklan.jsx            → Manage iklan
-│   │   │   └── Banner.jsx           → Manage banner
-│   │   ├── AdminScan.jsx         → QR code scanner
-│   │   ├── OrderForm.jsx         → Form pemesanan
-│   │   └── services/
-│   │       └── ResponsiveImage.jsx → Optimasi gambar responsive
+│   ├── components/                      # 🧩 Komponen Reusable
+│   │   ├── User/                        → User interface components
+│   │   │   ├── Banner.jsx              → Slider/carousel banner promosi
+│   │   │   ├── TicketCard.jsx          → Kartu tiket paket
+│   │   │   ├── DestinationCard.jsx     → Kartu destinasi dengan rating
+│   │   │   ├── SkeletonCard.jsx        → Loading skeleton
+│   │   │   └── BottomNav.jsx           → Bottom nav (mobile) & sidebar (desktop)
+│   │   ├── Admin/                       → Admin panel components
+│   │   │   ├── AdminDashboard.jsx      → Layout admin dengan sidebar
+│   │   │   ├── AdminScan.jsx           → QR code scanner
+│   │   │   ├── LoadingSpinner.jsx      → Loading indicator
+│   │   │   └── (komponen lainnya)
+│   │   ├── services/
+│   │   │   └── ResponsiveImage.jsx    → Image optimization component
+│   │   └── DetailCard/                 → Detail page components
 │   │
-│   ├── routes/                   # 🛣️ Routing
-│   │   └── AppRoutes.jsx         → Definisi semua routes
+│   ├── routes/                         # 🛣️ Routing
+│   │   └── AppRoutes.jsx              → Route definitions & layout wrapper
 │   │
-│   ├── data/                     # 📊 Static Data
-│   │   ├── datahome.js           → Data tiket, banner, user
-│   │   ├── jelajahidata.js       → Data destinasi & kuliner
-│   │   └── dataNav.js            → Data navigation items
+│   ├── data/                           # 📊 Static Data (deprecated, gunakan API)
+│   │   ├── dataNav.js                 → Navigation items
+│   │   └── (legacy data files)
 │   │
-│   ├── assets/                   # 🖼️ Static Assets
-│   │   └── (gambar, icons, fonts)
+│   ├── services/                       # 🔌 API Services
+│   │   ├── api.js                     → Axios instance & config
+│   │   ├── authApi.js                 → Auth endpoints
+│   │   ├── bannerApi.js               → Banner endpoints
+│   │   ├── dashboardApi.js            → Dashboard analytics
+│   │   ├── destinationApi.js          → Destination endpoints (expected)
+│   │   ├── jelajahiApi.js             → Jelajahi endpoints (expected)
+│   │   ├── ticketApi.js               → Ticket endpoints
+│   │   ├── orderApi.js                → Order endpoints
+│   │   ├── paymentApi.js              → Payment endpoints
+│   │   ├── adminUserApi.js            → Admin user management
+│   │   └── (service files lainnya)
 │   │
-│   ├── App.jsx                   # 🎯 Root Component
-│   ├── App.css                   # 🎨 Global App Styles
-│   ├── index.css                 # 🎨 Global Styles
-│   └── main.jsx                  # ⚙️ Entry Point
+│   ├── utils/                          # 🛠️ Utility Functions
+│   │   ├── auth.js                    → Auth helpers (getCurrentUser, etc)
+│   │   ├── format.js                  → Format currency, date, etc
+│   │   └── (helper functions)
+│   │
+│   ├── assets/                         # 🖼️ Static Assets
+│   │   └── (images, icons, fonts)
+│   │
+│   ├── layout/
+│   │   └── PublicLayout.jsx           → Layout wrapper untuk public pages
+│   │
+│   ├── Image/                          # 📸 Image Assets
+│   │   └── (project images)
+│   │
+│   ├── App.jsx                         # 🎯 Root Component
+│   ├── App.css                         # 🎨 Global App Styles (optional)
+│   ├── index.css                       # 🎨 Global Styles
+│   └── main.jsx                        # ⚙️ Entry Point
 │
-├── public/                       # 📦 Public Assets
-│   ├── manifest.json             → PWA manifest
-│   └── (static files)
+├── public/                             # 📦 Public Assets
+│   ├── manifest.json                   → PWA manifest
+│   ├── favicon.ico
+│   ├── robots.txt
+│   └── (static files & assets)
 │
-├── vite.config.js               # ⚙️ Vite Configuration
-├── tailwind.config.js           # 🎨 TailwindCSS Theme
-├── postcss.config.js            # 🔧 PostCSS Config
-├── eslint.config.js             # ✅ Linting Rules
-├── package.json                 # 📦 Dependencies
-└── README.md                     # 📖 Dokumentasi (file ini)
+├── vite.config.js                     # ⚙️ Vite Configuration (PWA, React plugin)
+├── tailwind.config.js                 # 🎨 TailwindCSS Theme
+├── postcss.config.js                  # 🔧 PostCSS Config (autoprefixer)
+├── eslint.config.js                   # ✅ ESLint Rules
+├── .env.example                       # 📝 Environment template
+├── package.json                       # 📦 Dependencies
+└── README.md                          # 📖 Dokumentasi
 ```
 
 ---
@@ -134,24 +199,38 @@ frontend-wisata/
 
 ### Prerequisites
 
-- Node.js v16+ ([Download](https://nodejs.org/))
-- npm atau yarn
+- Node.js v16+ (direkomendasikan v18+)
+- npm v8+ atau yarn v1.22+
 
-### Step 1: Install Dependencies
+### Step 1: Clone & Enter Directory
 
 ```bash
 cd frontend-wisata
+```
+
+### Step 2: Install Dependencies
+
+```bash
 npm install
 ```
 
-### Step 2: Setup Environment (Optional)
+### Step 3: Setup Environment Variables
 
 ```bash
 # Buat file .env.local
-echo "VITE_API_URL=http://localhost:5000/api" > .env.local
+cat > .env.local << EOF
+VITE_API_URL=http://localhost:5000/api
+VITE_APP_NAME=WisataKu
+VITE_APP_VERSION=2.0.0
+EOF
 ```
 
-### Step 3: Jalankan Dev Server
+Atau copy dari `.env.example`:
+```bash
+cp .env.example .env.local
+```
+
+### Step 4: Jalankan Dev Server
 
 ```bash
 npm run dev
@@ -169,9 +248,11 @@ Aplikasi akan berjalan di `http://localhost:5173` 🎉
 npm run dev
 ```
 
-- Hot reload aktif
+**Features**:
+- Hot reload aktif (HMR - Hot Module Reload)
 - Source maps untuk debugging
-- Slower initial build tapi dev experience lebih baik
+- Slower initial build tapi DX lebih baik
+- Dev server di `http://localhost:5173`
 
 ### Production Build
 
@@ -179,9 +260,10 @@ npm run dev
 npm run build
 ```
 
+**Output**:
 - Optimasi code (minify, tree-shake)
 - Output di folder `dist/`
-- Ready untuk deploy
+- Ready untuk deploy ke production
 
 ### Preview Build
 
@@ -191,8 +273,9 @@ npm run preview
 
 - Preview hasil build secara lokal
 - Berguna untuk testing sebelum deploy
+- Jalankan di `http://localhost:4173`
 
-### Linting
+### Linting & Code Quality
 
 ```bash
 npm run lint
@@ -200,6 +283,7 @@ npm run lint
 
 - Check code quality dengan ESLint
 - Detect bugs dan style issues
+- Fix issues otomatis (jika possible)
 
 ---
 
@@ -208,299 +292,324 @@ npm run lint
 ### 📄 Pages (Halaman)
 
 #### HomePage.jsx
-
 **Fungsi**: Halaman utama aplikasi
 
-- Greeting pesan sambutan ke user
-- Banner slider promosi event
-- Tiket paket yang sedang populer
-- Destinasi lain dengan rating
+**Features**:
+- Greeting message sesuai waktu (Pagi/Siang/Malam)
+- Banner slider dengan auto-play & manual navigation
+- Featured tickets yang sedang trending
+- Jelajahi section dengan scroll horizontal
+- Call-to-action untuk checkout
 
-**Props**: Tidak ada (data dari datahome.js)
-
-```jsx
-import HomePage from "./Pages/HomePage";
-
-<HomePage />; // Langsung render, no props needed
-```
+**Data Source**: API (`/api/tickets`, `/api/banners`, `/api/jelajahi`)
 
 ---
 
 #### JelajahiPage.jsx
-
 **Fungsi**: Jelajahi destinasi wisata dan kuliner lokal
 
-- Daftar destinasi dengan kategori
-- Filter berdasarkan kategori
-- Search functionality
-- Responsive grid desktop/mobile
-
 **Features**:
+- Grid layout responsive (1 kolom mobile, 2-4 kolom desktop)
+- Filter kategori dinamis
+- Search functionality real-time
+- Skeleton loading selama fetch data
+- Infinite scroll atau pagination (TBD)
 
-```jsx
-// Desktop: Grid layout dengan hover effect
-// Mobile: Card layout yang compact
-
-// Filter: "Semua", "Cafe", "Kuliner Lokal", "Dessert", "Resto"
-```
+**Categories**:
+- Pantai
+- Pegunungan
+- Kafe & Dessert
+- Restoran Lokal
+- Tempat Wisata Lainnya
 
 ---
 
-#### PesananPage.jsx
+#### DetailPage.jsx
+**Fungsi**: Halaman detail untuk tiket, destinasi, banner, atau jelajahi
 
-**Fungsi**: Lihat riwayat pemesanan tiket Anda
+**Dynamic Routing**: `/detail/:type/:id`
 
-- Daftar semua tiket yang dipesan (dari localStorage)
-- Filter berdasarkan status
-- Search berdasarkan nama
-- Detail tiket & QR code untuk validasi
-- Hanya visible untuk user yang login
+**Supported Types**:
+- `ticket` → Detail tiket package
+- `destination` → Detail destinasi
+- `banner` → Detail event/promo
+- `jelajahi` → Detail tempat kuliner/wisata
+
+**Features**:
+- Image carousel dengan thumbnails
+- Deskripsi lengkap & facilities list
+- Price & rating display
+- Related items suggestion
+- "Pesan Sekarang" button → navigate ke checkout
 
 ---
 
 #### CheckoutPage.jsx
-
-**Fungsi**: Halaman pemesanan/pembayaran tiket
-
-```jsx
-import CheckoutPage from "./Pages/CheckoutPage";
-
-const { state } = useLocation();
-const data = state?.data; // Menerima data dari navigate state
-```
-
-**Features**:
-
-- ✅ Tampil data tiket/destinasi yang dipilih
-- ✅ Input quantity tiket dengan tombol +/−
-- ✅ Kalkulasi total harga otomatis
-- ✅ Check login user sebelum bayar
-- ✅ Simpan order ke localStorage sementara
-- ✅ Navigate ke `/success` setelah payment
+**Fungsi**: Halaman pemesanan dengan input quantity & payment
 
 **Data Flow**:
-
-```jsx
-// Dari DestinationDetail / BannerDetail:
+```javascript
+// Dari DetailPage atau TicketCard:
 navigate("/checkout", { state: { data } });
 
 // Di CheckoutPage:
 const { state } = useLocation();
-const data = state?.data;
-const [qty, setQty] = useState(1);
-const total = (data?.price || 0) * qty;
+const { data } = state || {};
+```
+
+**Features**:
+- ✅ Display product info (nama, harga, gambar)
+- ✅ Quantity selector dengan +/− buttons
+- ✅ Auto-calculate total price
+- ✅ Check login status → redirect ke login jika belum
+- ✅ Validasi form sebelum submit
+- ✅ Call API untuk create order
+- ✅ Integrate Midtrans Snap untuk pembayaran
+- ✅ Save temporary order ke local storage
+
+**Payment Flow**:
+```
+User input qty → Calculate total → Click "Bayar" 
+→ API create order (status: PENDING) 
+→ Get snapToken → Open Midtrans modal 
+→ User pay → Webhook update order (status: PAID, generate qrToken) 
+→ Redirect ke success page
 ```
 
 ---
 
 #### SuccessPage.jsx
-
 **Fungsi**: Konfirmasi pemesanan sukses dengan QR code generation
 
-```jsx
-import SuccessPage from "./Pages/SuccessPage";
-import QRCode from "qrcode.react"; // QR code generation
-```
-
 **Features**:
-
-- ✅ Tampil order summary (judul, harga, qty)
+- ✅ Order summary (title, price, qty, total)
 - ✅ Generate QR code unik dari order data (qrcode.react)
-- ✅ Jika user login: simpan ke riwayat pesanan di localStorage
-- ✅ Jika guest: form input email untuk kirim tiket
-- ✅ Tombol "Lihat Riwayat" atau "Download Tiket"
-- ✅ Share order via WhatsApp/Email (planned)
+- ✅ Display QR code untuk print atau save
+- ✅ Jika user login: auto-save ke riwayat pesanan
+- ✅ Jika guest: form untuk input email (kirim tiket via email)
+- ✅ Tombol action (Download, Share, View History)
 
-**QR Code Generation**:
+**QR Code Encoding**:
+```javascript
+const qrValue = JSON.stringify({
+  orderId: order.id,
+  qrToken: order.qrToken,  // JWT token untuk validasi
+  timestamp: Date.now()
+});
 
-```jsx
-<QRCode
-  value={JSON.stringify(order)}
-  size={256}
-  level="H"
-  includeMargin={true}
-  className="border rounded-lg"
-/>
-```
-
-**Order Data Structure**:
-
-```js
-const order = {
-  ...ticketData, // id, title, price, location, image, dll
-  qty: number, // Jumlah tiket yang dipesan
-  total: number, // Total harga (price * qty)
-  userId: string, // Email user (jika login)
-  createdAt: timestamp, // Waktu pemesanan
-};
+<QRCode value={qrValue} size={256} level="H" />
 ```
 
 ---
 
-### 🧩 Components (Komponen)
+#### PesananPage.jsx
+**Fungsi**: Lihat riwayat pesanan (hanya untuk user login)
+
+**Features**:
+- ✅ List semua order user
+- ✅ Filter by status (PENDING, PAID, USED, CANCELLED)
+- ✅ Search by order title
+- ✅ Sort by date (newest/oldest)
+- ✅ Click order → lihat detail & QR code
+- ✅ Action buttons: Download tiket, Share, Cancel order
+
+---
+
+#### ProfilePage.jsx
+**Fungsi**: Manage user profile & settings
+
+**Features**:
+- ✅ Display user info (name, email, avatar)
+- ✅ Edit profile form
+- ✅ Change password
+- ✅ Avatar upload
+- ✅ Account preferences
+- ✅ Logout button
+
+---
+
+#### Auth Pages (Login, Register, ForgotPassword)
+
+**LoginPage.jsx**:
+- Email & password input
+- "Forgot password?" link
+- "Don't have account?" → Register link
+- Remember me checkbox (optional)
+- Error handling & validation
+
+**RegisterPage.jsx**:
+- Name, email, password input
+- Password confirmation
+- Terms & conditions checkbox
+- "Already have account?" → Login link
+- Email validation
+
+**ForgotPasswordPage.jsx**:
+- Email input
+- Request OTP button
+- OTP verification
+- New password input
+- Password reset confirmation
+
+---
+
+### 🧩 Components (Komponen Reusable)
 
 #### User Components
 
 ##### Banner.jsx
-
 **Fungsi**: Slider/carousel untuk banner promosi event
 
 ```jsx
-import Banner from "../components/User/Banner";
-
-<Banner banners={bannerData} />;
+<Banner banners={bannerData} />
 ```
 
-**Props Structure** (dari `bannerData`):
+**Props**:
+- `banners` (Array) - Array of banner objects
 
-```js
+**Banner Object Structure**:
+```javascript
 {
-  banners: Array of {
-    id: number,
-    type: "banner",
-    title: string,                    // Judul event: "Wisata Jeep Malam"
-    location: string,                 // Lokasi event
-    description: string,              // Deskripsi detail event
-    date: string,                     // Tanggal: "Kamis, 30 November 2026"
-    startTime: string,                // Jam mulai: "19:30"
-    endTime: string,                  // Jam berakhir: "23:00"
-    duration: string,                 // Durasi: "3 jam 30 mnt"
-    facilities: string[],             // Fasilitas: ["Jeep Eksklusif", "Guide", "Tiket"]
-    price: number,                    // Harga dalam Rupiah
-    image: {
-      alt: string,
-      webp: { sm, md, lg },
-      jpeg: { sm, md, lg }
-    }
+  id: UUID,
+  title: "Event Title",
+  location: "Location",
+  description: "Deskripsi",
+  date: "2026-12-25",
+  startTime: "10:00",
+  price: 50000,
+  image: {
+    alt: "Banner alt text",
+    webp: "...",
+    jpeg: "...",
+    sources: [...]
   }
 }
 ```
 
 **Features**:
-
-- ✅ Auto-slide setiap 4 detik
-- ✅ Manual navigation dengan dots
-- ✅ Hover effect zoom
-- ✅ Gradient overlay dengan konten
-- ✅ Display lengkap: judul, lokasi, harga, jam
-- ✅ Responsive design mobile/desktop
+- ✅ Auto-slide setiap 4-5 detik
+- ✅ Manual navigation dengan arrow buttons & dots
+- ✅ Hover effect (zoom, gradient overlay)
+- ✅ Responsive design (full-width mobile, container desktop)
+- ✅ Touch swipe support (mobile)
+- ✅ Display lengkap: title, location, price, time
+- ✅ Click untuk navigate ke detail page
 
 ---
 
-#### TicketCard.jsx
-
+##### TicketCard.jsx
 **Fungsi**: Kartu tiket paket wisata dengan informasi ringkas
 
 ```jsx
-import TicketCard from "../components/User/TicketCard";
-
-<TicketCard ticket={ticketData} />;
+<TicketCard ticket={ticketData} />
 ```
 
-**Props Structure** (dari `ticketPackages`):
+**Props**:
+- `ticket` (Object) - Ticket package data
 
-```js
+**Ticket Object Structure**:
+```javascript
 {
-  ticket: {
-    id: number,
-    type: "ticket",
-    title: string,           // Nama paket: "Negri Khayangan A"
-    location: string,        // Lokasi: "Magelang Jawa Tengah"
-    price: number,           // Harga dalam Rupiah
-    facilities: string[],    // Array fasilitas: ["Akses Benteng", "Spot Foto Area"]
-    description: string,     // Deskripsi detail
-    image: {
-      alt: string,
-      webp: { sm, md, lg },
-      jpeg: { sm, md, lg }
-    }
-  }
+  id: UUID,
+  title: "Tiket Reguler",
+  location: "Pantai Parangtritis",
+  price: 150000,
+  facilities: ["Makan", "Asuransi", "Transport"],
+  image: {
+    alt: "Ticket image",
+    webp: "...",
+    jpeg: "..."
+  },
+  isActive: true
 }
 ```
 
 **Features**:
-
-- ✅ Responsive (mobile/desktop)
+- ✅ Responsive (mobile: 1 kolom, desktop: 2-3 kolom)
 - ✅ Display harga dalam format Rupiah
-- ✅ List fasilitas
-- ✅ Responsive image dengan webp + fallback
-- ✅ Detail button untuk navigasi
+- ✅ List fasilitas dengan icons
+- ✅ Responsive image dengan webp + jpeg fallback
+- ✅ "Lihat Detail" & "Pesan" buttons
+- ✅ Hover effect (shadow, scale)
+- ✅ Loading skeleton saat fetch
 
 ---
 
 ##### DestinationCard.jsx
-
-**Fungsi**: Kartu destinasi kuliner/wisata di halaman jelajahi
+**Fungsi**: Kartu destinasi kuliner/wisata
 
 ```jsx
-import DestinationCard from "../components/User/DestinationCard";
-
-<DestinationCard destination={destinationData} />;
+<DestinationCard destination={destinationData} />
 ```
 
-**Props Structure** (dari `eateriesData`):
+**Props**:
+- `destination` (Object) - Destination data
 
-```js
+**Destination Object Structure**:
+```javascript
 {
-  destination: {
-    id: number,
-    name: string,            // Nama tempat: "Kopi Senja Salatiga"
-    category: string,        // Kategori: "Cafe", "Kuliner Lokal", "Dessert", "Resto"
-    rating: number,          // Rating 1-5: 4.8
-    priceRange: string,      // Range harga: "15k - 45k"
-    distance: string,        // Jarak: "1.2 km"
-    image: {
-      alt: string,
-      webp: { sm, md, lg },
-      jpeg: { sm, md, lg }
-    },
-    tags: string[],          // Fitur/tags: ["Aesthetic", "Wifi", "Outdoor"]
-    desc: string             // Deskripsi singkat
-  }
+  id: UUID,
+  name: "Pantai Jatimlah",
+  category: "Pantai",
+  rating: 4.5,
+  priceRange: "50k-200k",
+  distance: "12 km",
+  location: "Alamat lengkap",
+  tags: ["Family-friendly", "Photography", "Swimming"],
+  image: {
+    alt: "Destination image",
+    webp: "...",
+    jpeg: "..."
+  },
+  isActive: true
 }
 ```
 
 **Features**:
-
-- ✅ Display rating dengan bintang
+- ✅ Display rating dengan star icons
 - ✅ Price range & distance info
-- ✅ Tag/fitur display
-- ✅ Category badge
+- ✅ Tags/category display
+- ✅ Category badge color-coded
 - ✅ Responsive image handling
-- ✅ Click untuk detail page
+- ✅ Click untuk navigate ke detail page
+- ✅ Hover effect animation
+
+---
+
+##### SkeletonCard.jsx
+**Fungsi**: Loading placeholder saat fetch data
+
+**Features**:
+- ✅ Animated shimmer effect
+- ✅ Matches actual card dimensions
+- ✅ Smooth loading experience
 
 ---
 
 ##### BottomNav.jsx
-
 **Fungsi**: Navigation bar untuk mobile & desktop
 
-```jsx
-import BottomNav from "../components/User/BottomNav";
-
-<BottomNav />; // Standalone, no props
-```
-
 **Features**:
-
-- ✅ Fixed bottom bar di mobile
-- ✅ Sidebar di desktop (responsive)
-- ✅ Active state indication
-- ✅ React Router integration
+- ✅ Fixed bottom bar di mobile (height: 60px)
+- ✅ Sidebar di desktop (width: 250px) dengan hamburger toggle
+- ✅ Active state indication dengan underline/highlight
+- ✅ React Router integration untuk active link detection
+- ✅ Icons dari React Icons
+- ✅ Smooth transition antar halaman
 
 **Navigation Items**:
-
-- 🏠 Home → `/`
-- 📄 Pesanan → `/pesanan`
-- 🗺️ Jelajah → `/jelajahi`
-- 👤 Account → `/account`
+| Icon | Label | Path | Auth Required |
+|------|-------|------|---------------|
+| 🏠 | Home | `/` | ❌ |
+| 📄 | Pesanan | `/pesanan` | ✅ |
+| 🗺️ | Jelajah | `/jelajahi` | ❌ |
+| 👤 | Profile | `/profile` | ✅ |
 
 ---
 
 #### Admin Components
 
 ##### AdminDashboard.jsx
-
 **Fungsi**: Layout wrapper untuk admin panel
 
 ```jsx
@@ -510,825 +619,397 @@ import BottomNav from "../components/User/BottomNav";
 ```
 
 **Props**:
+- `activeMenu` (String) - Sidebar active menu
+- `children` (ReactNode) - Page content
 
-```js
-{
-  activeMenu: string, // "dashboard" | "scan" | "tiket" | "lapak" | "iklan" | "banner"
-  children: ReactNode
-}
-```
+**Menu Items**:
+- Dashboard
+- Scan Tiket
+- Kelola Tiket
+- Kelola Destinasi
+- Kelola Jelajahi
+- Kelola Pengguna
+- Kelola Banner
+- Logout
 
 ---
 
 ##### AdminScan.jsx
-
 **Fungsi**: QR code scanner untuk validasi tiket
 
-**Features**:
+**Workflow**:
+1. Click "Aktifkan Kamera"
+2. Browser minta camera permission
+3. Point kamera ke QR code
+4. Auto-scan & API call validation
+5. Show result (success/error)
 
-- ✅ Real-time QR code scanning
+**Features**:
+- ✅ Real-time QR code detection (qr-scanner library)
 - ✅ Camera permission handling
 - ✅ Instant validation dengan API
-- ✅ Success/error feedback
+- ✅ Success (green) / Error (red) feedback
+- ✅ Audio beep pada successful scan
+- ✅ Fallback file upload jika browser tidak support camera
 
-```jsx
-// Workflow:
-// 1. User klik "Aktifkan Kamera"
-// 2. Arahkan kamera ke QR code
-// 3. Otomatis scan dan validasi
-// 4. Ubah status tiket menjadi "USED"
+---
+
+##### DashboardHome.jsx
+**Fungsi**: Dashboard home dengan analytics
+
+**Displays**:
+- Total penjualan (harian, mingguan, bulanan)
+- Recent orders
+- Top performing products
+- Charts & graphs
+- Quick actions
+
+---
+
+##### KelolaTiket.jsx, KelolaDestinasi.jsx, KelolaJelajahi.jsx, KelolaUser.jsx
+**Fungsi**: CRUD interface untuk manage data
+
+**Features**:
+- ✅ Table/grid display dengan sort & filter
+- ✅ Search functionality
+- ✅ Add button → modal form
+- ✅ Edit → open modal dengan pre-filled data
+- ✅ Delete → confirmation dialog
+- ✅ Pagination (10-50 items per page)
+- ✅ Image upload integration
+- ✅ Form validation
+
+---
+
+#### LoadingSpinner.jsx
+**Fungsi**: Loading indicator untuk async operations
+
+**Features**:
+- ✅ Centered spinner dengan gradient
+- ✅ Optional message text
+- ✅ Can be full-screen overlay atau inline
+
+---
+
+### 🎨 Services (API Integration)
+
+#### api.js
+**Fungsi**: Axios instance dengan konfigurasi global
+
+```javascript
+import api from '../services/api';
+
+// Auto-add Authorization header jika user login
+// Error interceptor untuk handle 401/403
+// Request interceptor untuk add token
 ```
 
 ---
 
-### 🎨 Services
+#### authApi.js
+**Fungsi**: Authentication endpoints
+
+```javascript
+export const authApi = {
+  register: (data) => api.post('/auth/register', data),
+  login: (data) => api.post('/auth/login', data),
+  getProfile: () => api.get('/auth/me'),
+  logout: () => // clear localStorage
+};
+```
+
+---
+
+#### orderApi.js, ticketApi.js, destinationApi.js, etc.
+**Fungsi**: CRUD endpoints untuk setiap resource
+
+**Pattern**:
+```javascript
+export const {resource}Api = {
+  getAll: () => api.get('/{resource}'),
+  getById: (id) => api.get(`/{resource}/${id}`),
+  create: (data) => api.post('/{resource}', data),
+  update: (id, data) => api.put(`/{resource}/${id}`, data),
+  delete: (id) => api.delete(`/{resource}/${id}`)
+};
+```
+
+---
+
+### 🎨 Services (ResponsiveImage.jsx)
 
 #### ResponsiveImage.jsx
-
-**Fungsi**: Component utility untuk optimasi gambar dengan responsive srcset dan format modern
+**Fungsi**: Component untuk optimasi gambar dengan responsive srcset
 
 ```jsx
-import ResponsiveImage from "../components/services/ResponsiveImage";
+import ResponsiveImage from '../components/services/ResponsiveImage';
 
 <ResponsiveImage
   imageSet={data.image}
-  alt="Deskripsi gambar"
+  alt="Product image"
   className="w-full h-auto rounded-lg"
-/>;
+/>
 ```
 
 **Props**:
+- `imageSet` (Object) - Struktur gambar
+- `alt` (String) - Alt text
+- `className` (String) - Tailwind classes
 
-```js
-{
-  imageSet: {
-    alt: string,                // Text alternatif untuk accessibility
-    webp: {
-      sm: "url-400px",         // Small (mobile): 400px
-      md: "url-800px",         // Medium (tablet): 800px
-      lg: "url-1200px"         // Large (desktop): 1200px
-    },
-    jpeg: {
-      sm: "url-400px",         // JPEG fallback untuk browser lama
-      md: "url-800px",
-      lg: "url-1200px"
-    }
-  },
-  alt: string,                 // Alt text
-  className: string            // Tailwind classes
-}
-```
-
-**Struktur Image Standard di Aplikasi**:
-
-Semua image di `datahome.js` dan `jelajahidata.js` menggunakan struktur:
-
-```js
+**Image Structure Standar**:
+```javascript
 image: {
   alt: "Deskripsi gambar",
-  webp: {
-    sm: "https://images.unsplash.com/...?w=400&fm=webp",
-    md: "https://images.unsplash.com/...?w=800&fm=webp",
-    lg: "https://images.unsplash.com/...?w=1200&fm=webp"
-  },
-  jpeg: {
-    sm: "https://images.unsplash.com/...?w=400&fm=jpg",
-    md: "https://images.unsplash.com/...?w=800&fm=jpg",
-    lg: "https://images.unsplash.com/...?w=1200&fm=jpg"
-  }
-}
-```
-
-**Fitur Optimasi**:
-
-- ✅ WebP format modern (hemat ~25% bandwidth)
-- ✅ JPEG fallback untuk browser lama
-- ✅ Lazy loading otomatis
-- ✅ Responsive sizes berdasarkan breakpoint
-- ✅ Async decoding untuk non-blocking render
-- ✅ Picture element dengan source fallback
-
----
-
-## 🛣️ Routing
-
-Semua routes didefinisikan di `src/routes/AppRoutes.jsx` dengan struktur:
-
-### Routing Structure
-
-```
-PublicLayout
-├── Outlet (Pages tanpa sidebar)
-└── BottomNav (Fixed bottom navigation)
-
-ProtectedRoute
-└── AdminDashboard
-    └── Admin Pages (dengan sidebar)
-```
-
-### Public Routes (Tidak perlu login)
-
-| Path                | Komponen     | Deskripsi                              |
-| ------------------- | ------------ | -------------------------------------- |
-| `/`                 | HomePage     | Halaman utama dengan banner            |
-| `/jelajahi`         | JelajahiPage | Jelajahi destinasi & kuliner           |
-| `/pesanan`          | PesananPage  | Riwayat pesanan tiket Anda             |
-| `/detail/:type/:id` | DetailPage   | Detail tiket/destinasi/banner/jelajah  |
-| `/checkout`         | CheckoutPage | Proses pemesanan (qty, total, payment) |
-| `/success`          | SuccessPage  | Konfirmasi pesanan + generate QR code  |
-| `/login`            | LoginPage    | Login user (untuk riwayat pesanan)     |
-| `/profile`          | ProfilePage  | Halaman profil user                    |
-
-**Dynamic Routes**:
-
-- `/detail/ticket/1` - Detail tiket dengan ID 1
-- `/detail/destination/2` - Detail destinasi dengan ID 2
-- `/detail/banner/1` - Detail banner/event dengan ID 1
-- `/detail/jelajah/1` - Detail tempat jelajah dengan ID 1
-
-**Booking Flow**:
-
-```
-Home/Jelajahi Page
-      ↓
-DetailPage (Destination/Banner/Jelajah)
-      ↓ (Klik "Pesan Sekarang")
-CheckoutPage (input qty, lihat total)
-      ↓ (Klik "Bayar Sekarang")
-SuccessPage (konfirmasi + generate QR code)
-      ↓ (Login: simpan ke riwayat, Guest: kirim email)
-PesananPage / Email dengan tiket
-```
-
-### Admin Routes (Protected - Harus Login)
-
-| Path            | Komponen      | Deskripsi                                 |
-| --------------- | ------------- | ----------------------------------------- |
-| `/admin`        | DashboardHome | Dashboard utama admin                     |
-| `/admin/scan`   | AdminScan     | QR code scanner                           |
-| `/admin/tiket`  | KelolaTiket   | CRUD tiket (Create, Read, Update, Delete) |
-| `/admin/lapak`  | LapakIklan    | Manage lapak iklan                        |
-| `/admin/iklan`  | Iklan         | Manage iklan                              |
-| `/admin/banner` | Banner        | Manage banner                             |
-
-### Layout Structure
-
-#### PublicLayout
-
-- Wraps semua public pages
-- Auto-include `BottomNav` di semua halaman public
-- Full-width background (`bg-gray-50`)
-
-```jsx
-<PublicLayout>
-  <HomePage /> (with BottomNav)
-  <JelajahiPage /> (with BottomNav)
-  <PesananPage /> (with BottomNav) ...
-</PublicLayout>
-```
-
-#### AdminDashboard + ProtectedRoute
-
-- Wrapper untuk semua admin pages
-- Include sidebar navigation
-- Auth check (currently always true, need real auth)
-
-```jsx
-<ProtectedRoute>
-  <AdminDashboard activeMenu="dashboard">
-    <DashboardHome />
-  </AdminDashboard>
-</ProtectedRoute>
-```
-
-### Navigation Programmatis
-
-```jsx
-import { useNavigate } from "react-router-dom";
-
-const MyComponent = () => {
-  const navigate = useNavigate();
-
-  return (
-    <button onClick={() => navigate("/jelajahi")}>Jelajahi Sekarang</button>
-  );
-};
-
-// Dengan parameters
-<button onClick={() => navigate("/detail/ticket/1")}>
-  Lihat Detail Tiket
-</button>;
-```
-
----
-
-## 🎨 Styling dengan TailwindCSS
-
-### Custom Theme & Color System
-
-File: `tailwind.config.js`
-
-**Current Configuration** (Default Tailwind):
-
-```js
-module.exports = {
-  content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
-  theme: {
-    extend: {},
-  },
-  plugins: [],
-};
-```
-
-### Warna Utama yang Digunakan
-
-Sistem warna aplikasi berbasis Tailwind CSS default:
-
-```
-Primary (Teal):     #008080    → Buttons, links, active states
-Success (Green):    #10b981    → Success messages, valid states
-Danger (Red):       #ef4444    → Errors, delete actions
-Warning (Amber):    #f59e0b    → Warnings, cautions
-Info (Blue):        #3b82f6    → Info messages
-
-Neutral Colors:
-- Bg Light:         #f6f7f9    → Page background
-- Bg White:         #ffffff    → Card background
-- Text Dark:        #1f2937    → Main text color
-- Text Gray:        #6b7280    → Secondary text
-- Border:           #e5e7eb    → Border colors
-```
-
-### Contoh Styling Praktis
-
-#### Button Styling
-
-```jsx
-// Primary Button
-<button className="bg-[#008080] text-white px-4 py-2 rounded-xl font-bold hover:bg-[#005f5f] transition-colors">
-  Pesan Sekarang
-</button>
-
-// Secondary Button
-<button className="bg-gray-100 text-gray-900 px-4 py-2 rounded-lg hover:bg-gray-200 transition-colors">
-  Lihat Detail
-</button>
-```
-
-#### Card Styling
-
-```jsx
-<div className="bg-white rounded-[20px] border border-black/[0.07] p-4 shadow-sm hover:shadow-md transition-shadow">
-  {/* Card content */}
-</div>
-```
-
-#### Typography
-
-```jsx
-// Heading 1
-<h1 className="text-3xl font-extrabold text-gray-900" style={{ fontFamily: "'Syne'" }}>
-  Judul Besar
-</h1>
-
-// Body text
-<p className="text-sm text-gray-600 leading-relaxed">
-  Deskripsi panjang...
-</p>
-```
-
-### Responsive Utilities
-
-```jsx
-{
-  /* Mobile: flex column, Desktop: flex row */
-}
-<div className="flex flex-col md:flex-row gap-4">
-  {/* Hidden di mobile, visible di desktop */}
-  <div className="hidden md:block">Desktop Only</div>
-
-  {/* Visible di mobile, hidden di desktop */}
-  <div className="md:hidden">Mobile Only</div>
-</div>;
-```
-
----
-
-## 📊 Data Management
-
-### Static Data Files
-
-#### datahome.js
-
-Berisi data untuk halaman home dengan struktur detail:
-
-**1. User Data**
-
-```js
-export const userData = {
-  name: "Samsul", // Nama pengguna
-  greeting: "Siap Berlibur ?", // Sapaan/greeting
-  avatar: {
-    alt: "Profile Picture Samsul",
-    webp: { sm, md, lg }, // URL WebP responsive
-    jpeg: { sm, md, lg }, // URL JPEG fallback
-  },
-};
-```
-
-**2. Banner Data** (Slider promosi)
-
-```js
-export const bannerData = [
-  {
-    id: 1,
-    type: "banner",
-    title: "Wisata Jeep Malam", // Judul event
-    location: "Negeri Khayangan, Magelang", // Lokasi
-    description: "Deskripsi event...", // Deskripsi lengkap
-    date: "Kamis, 30 November 2026", // Tanggal event
-    startTime: "19:30", // Jam mulai
-    endTime: "23:00", // Jam berakhir
-    facilities: ["Jeep Eksklusif", "Guide Berpengalaman", "Tiket masuk"],
-    duration: "3 jam 30 mnt", // Durasi event
-    price: 350000, // Harga (Rp)
-    image: {
-      alt: "Wisata Jeep Malam",
-      webp: { sm, md, lg },
-      jpeg: { sm, md, lg },
-    },
-  },
-  // ... banner lainnya
-];
-```
-
-**3. Ticket Packages** (Paket tiket wisata)
-
-```js
-export const ticketPackages = [
-  {
-    id: 1,
-    type: "ticket",
-    title: "Negri Khayangan A", // Nama paket
-    location: "Magelang Jawa Tengah",
-    price: 10500, // Harga normal
-    facilities: ["Akses Benteng", "Spot Foto Area", "Parkir"],
-    description: "Deskripsi detail paket tiket...",
-    image: {
-      alt: "Negri Khayangan A",
-      webp: { sm, md, lg },
-      jpeg: { sm, md, lg },
-    },
-  },
-  // ... paket tiket lainnya
-];
-```
-
----
-
-#### jelajahidata.js
-
-Berisi data untuk halaman jelajahi destinasi & kuliner:
-
-**Eateries Data** (Tempat makan & kafe)
-
-```js
-export const eateriesData = [
-  {
-    id: 1,
-    name: "Kopi Senja Salatiga",         // Nama tempat
-    category: "Cafe",                     // Kategori: Cafe, Kuliner Lokal, Dessert, Resto
-    rating: 4.8,                          // Rating 1-5
-    priceRange: "15k - 45k",             // Range harga
-    distance: "1.2 km",                   // Jarak dari lokasi
-    image: {
-      alt: "Kopi Senja Salatiga",
-      webp: { sm, md, lg },
-      jpeg: { sm, md, lg }
-    },
-    tags: ["Aesthetic", "Wifi", "Outdoor"], // Tags/fitur
-    desc: "Deskripsi singkat tempat..."
-  },
-  {
-    id: 2,
-    name: "Warung Sate Kelinci",
-    category: "Kuliner Lokal",
-    rating: 4.9,
-    priceRange: "25k - 60k",
-    distance: "3.5 km",
-    image: { ... },
-    tags: ["Legend", "Family", "Halal"],
-    desc: "Deskripsi singkat..."
-  },
-  // ... eateries lainnya
-]
-```
-
-**Data Categories** (Filter)
-
-```js
-// Kategori untuk filter di halaman jelajahi:
-// "Semua", "Cafe", "Kuliner Lokal", "Dessert", "Resto"
-```
-
----
-
-#### dataNav.js
-
-Navigation items untuk sidebar dan bottom navigation.
-
----
-
-### API Integration (Axios)
-
-#### Contoh: Order Tiket
-
-```jsx
-import axios from "axios";
-
-const API_URL = "http://localhost:5000/api";
-
-const orderTicket = async (ticketData) => {
-  try {
-    const response = await axios.post(`${API_URL}/order`, {
-      guestName: ticketData.name,
-      email: ticketData.email,
-      ticketType: ticketData.type,
-      visitDate: ticketData.date,
-    });
-
-    // response.data berisi QR code, ticket ID, dll
-    return response.data;
-  } catch (error) {
-    console.error("Order gagal:", error);
-    throw error;
-  }
-};
-```
-
-#### Contoh: Scan QR
-
-```jsx
-const scanTicket = async (qrCodeString) => {
-  const response = await axios.post(`${API_URL}/scan`, {
-    qrCodeString: qrCodeString,
-  });
-  return response.data;
-};
-```
-
----
-
-## 🔐 Progressive Web App (PWA)
-
-### Manifest & Service Worker
-
-File: `public/manifest.json`
-
-```json
-{
-  "name": "WisataKu",
-  "short_name": "WisataKu",
-  "description": "Aplikasi Pemesanan Tiket Wisata",
-  "start_url": "/",
-  "scope": "/",
-  "display": "standalone",
-  "theme_color": "#008080",
-  "background_color": "#ffffff",
-  "icons": [
-    {
-      "src": "/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    }
+  webp: "path/to/image.webp",
+  jpeg: "path/to/image.jpg",
+  sources: [
+    { srcSet: "path/small.webp 1x, path/small@2x.webp 2x", sizes: "(max-width: 640px) 100vw" },
+    { srcSet: "path/medium.webp 1x, path/medium@2x.webp 2x", sizes: "(max-width: 1024px) 100vw" },
+    { srcSet: "path/large.webp 1x, path/large@2x.webp 2x", sizes: "100vw" }
   ]
 }
 ```
 
-### Cara Install PWA
-
-1. Buka di Chrome/Edge/Firefox
-2. Klik tombol "Install" di address bar
-3. Pilih "Install app"
-4. Aplikasi akan muncul di home screen
+**Fitur Optimasi**:
+- ✅ WebP format modern (hemat ~25% bandwidth)
+- ✅ JPEG fallback untuk browser lama
+- ✅ Lazy loading otomatis (native loading="lazy")
+- ✅ Responsive srcset berdasarkan breakpoint
+- ✅ Async decoding (non-blocking render)
+- ✅ Picture element dengan source fallback
+- ✅ Native image formats selection
 
 ---
 
-## ✅ Checklist Development
+## 🛣️ Routing (AppRoutes.jsx)
 
-### Sebelum Push ke Production
+### Layout Structure
 
-- [ ] Jalankan `npm run lint` (no errors)
-- [ ] Test di mobile & desktop
-- [ ] Test offline functionality
-- [ ] Clear console errors
-- [ ] Update datahome.js dengan data real
-- [ ] Cek semua links & routes berfungsi
-- [ ] Optimalkan bundle size
-- [ ] Test di slow 3G (DevTools)
+```
+<BrowserRouter>
+  ├── PublicLayout
+  │   ├── BottomNav (fixed or sidebar)
+  │   └── <Outlet> (Page content)
+  └── ProtectedRoute
+      └── AdminDashboard
+          └── <Outlet> (Admin page content)
+```
 
-### Build Optimization
+### Public Routes (Tidak perlu login)
 
+| Path | Component | Deskripsi |
+|------|-----------|-----------|
+| `/` | HomePage | Halaman utama dengan banner & tiket |
+| `/jelajahi` | JelajahiPage | Jelajahi destinasi & kuliner |
+| `/detail/:type/:id` | DetailPage | Dynamic detail page |
+| `/checkout` | CheckoutPage | Proses pemesanan |
+| `/success` | SuccessPage | Konfirmasi pesanan + QR |
+| `/login` | LoginPage | Login user |
+| `/register` | RegisterPage | Registration |
+| `/forgot-password` | ForgotPasswordPage | Password reset |
+| `/about` | AboutUsPage | About halaman |
+
+### Protected Routes (Perlu login)
+
+| Path | Component | Deskripsi |
+|------|-----------|-----------|
+| `/profile` | ProfilePage | User profile |
+| `/pesanan` | PesananPage | Riwayat pesanan |
+| `/order/:id` | OrderDetailPage | Detail order |
+
+### Admin Routes (Perlu admin role)
+
+| Path | Component | Deskripsi |
+|------|-----------|-----------|
+| `/admin` | DashboardHome | Admin dashboard |
+| `/admin/scan` | AdminScan | QR scanner |
+| `/admin/tiket` | KelolaTiket | Manage tickets |
+| `/admin/destinasi` | KelolaDestinasi | Manage destinations |
+| `/admin/jelajahi` | KelolaJelajahi | Manage jelajahi |
+| `/admin/user` | KelolaUser | Manage users |
+| `/admin/banner` | Banner | Manage banners |
+
+### Dynamic Routes
+
+```
+/detail/ticket/550e8400...     → Detail tiket package
+/detail/destination/550e8400...→ Detail destinasi
+/detail/banner/550e8400...     → Detail event/promo
+/detail/jelajahi/550e8400...   → Detail tempat kuliner
+```
+
+### Booking Flow Diagram
+
+```
+HomePage / JelajahiPage
+    ↓
+DetailPage (View product info)
+    ↓ [Click "Pesan Sekarang"]
+CheckoutPage (Input qty, review total)
+    ↓ [Click "Bayar Sekarang"]
+Midtrans Snap Modal (Payment)
+    ↓ [User pay successfully]
+SuccessPage (Confirmation + QR Code)
+    ↓
+[User login] → PesananPage / Email with ticket
+[Guest] → Form input email
+```
+
+---
+
+## 🎨 Styling
+
+### TailwindCSS Configuration
+
+**File**: `tailwind.config.js`
+
+**Features**:
+- Custom colors & spacing
+- Extended breakpoints
+- Dark mode support (class-based)
+- Plugin integrations
+
+**Breakpoints**:
+```
+sm:  640px   (smartphone landscape)
+md:  768px   (tablet)
+lg:  1024px  (laptop)
+xl:  1280px  (desktop)
+2xl: 1536px  (large desktop)
+```
+
+**Global Styles**: `src/index.css`
+
+```css
+@tailwind base;        /* Tailwind reset & base styles */
+@tailwind components;  /* Component utilities */
+@tailwind utilities;   /* Utility classes */
+
+/* Custom CSS variables & fonts */
+```
+
+---
+
+## 🔑 Env Variables
+
+**File**: `.env.local`
+
+```env
+# API Configuration
+VITE_API_URL=http://localhost:5000/api
+
+# App Configuration
+VITE_APP_NAME=WisataKu
+VITE_APP_VERSION=2.0.0
+VITE_APP_DESCRIPTION=Aplikasi Pemesanan Tiket Wisata
+
+# Feature Flags (optional)
+VITE_ENABLE_ANALYTICS=true
+VITE_ENABLE_PWA=true
+VITE_ENABLE_PUSH_NOTIFICATIONS=true
+```
+
+---
+
+## 📦 Dependencies
+
+Lihat `package.json` untuk semua dependencies dengan versi spesifik:
+
+**Production**:
+- react, react-dom, react-router-dom
+- vite (build tool)
+- tailwindcss (styling)
+- axios (HTTP client)
+- qrcode.react (QR generation)
+- @yudiel/react-qr-scanner (QR scanning)
+- react-icons (icon library)
+- vite-plugin-pwa (PWA support)
+
+**Development**:
+- @vitejs/plugin-react
+- eslint, eslint-plugin-react-hooks
+- tailwindcss, postcss, autoprefixer
+
+---
+
+## 🚀 Performance Optimization
+
+### Code Splitting
+- React Router automatic code splitting
+- Lazy load admin pages
+
+### Image Optimization
+- WebP format dengan JPEG fallback
+- Responsive srcset generation
+- Native lazy loading
+
+### Caching
+- Service Worker caching (PWA)
+- Browser cache headers
+- Vite asset fingerprinting
+
+---
+
+## 🧪 Testing & Development
+
+### Development Server
 ```bash
-# Analyze bundle size
-npm run build --analyze
-
-# Cek performance
-npm run preview
-# Buka DevTools > Lighthouse, run audit
+npm run dev
 ```
+- Runs on `http://localhost:5173`
+- Auto-reload on file changes
+- Source maps untuk debugging
+
+### Production Build
+```bash
+npm run build
+```
+- Creates optimized `dist/` folder
+- Ready untuk deployment
+
+### Browser DevTools
+- React DevTools extension
+- Redux DevTools (jika diperlukan)
+- Network tab untuk API debugging
 
 ---
 
-## 🐛 Common Issues & Fixes
+## 📚 Referensi & Dokumentasi
 
-### 1. Axios CORS Error
-
-**Error**: `Access to XMLHttpRequest blocked by CORS`
-**Solusi**:
-
-- Backend harus punya `app.use(cors())`
-- Cek URL API sudah benar
-
-### 2. Gambar tidak Load
-
-**Error**: `404 not found` untuk gambar
-**Solusi**:
-
-- Cek URL di datahome.js & jelajahidata.js
-- Gunakan absolute URL (https://...)
-- Atau simpan di folder public/
-
-### 3. React Router tidak bekerja
-
-**Error**: Page tidak ganti saat navigate
-**Solusi**:
-
-- Import route di AppRoutes.jsx
-- Pastikan Router wrapper di App.jsx
-- Clear browser cache
-
-### 4. TailwindCSS class tidak apply
-
-**Error**: Styling tidak terlihat
-**Solusi**:
-
-- Pastikan di `tailwind.config.js` sudah include `src/**/*.{jsx,tsx}`
-- Restart dev server
-- Clear cache browser
+- React: https://react.dev/
+- React Router: https://reactrouter.com/
+- Vite: https://vitejs.dev/
+- TailwindCSS: https://tailwindcss.com/
+- Axios: https://axios-http.com/
+- QRCode.react: https://www.npmjs.com/package/qrcode.react
+- React Icons: https://react-icons.github.io/react-icons/
 
 ---
 
-## 💡 Common Patterns & Development Workflow
+## ✅ Checklist Fitur v2.0
 
-### Menambah Halaman Baru
-
-**Step 1**: Buat file komponen di `src/Pages/`
-
-```jsx
-// src/Pages/NewPage.jsx
-export default function NewPage() {
-  return <div className="p-4">New Page Content</div>;
-}
-```
-
-**Step 2**: Import dan tambahkan route di `src/routes/AppRoutes.jsx`
-
-```jsx
-import NewPage from "../Pages/NewPage";
-
-// Di dalam <Routes>
-<Route element={<PublicLayout />}>
-  <Route path="/newpage" element={<NewPage />} />
-</Route>;
-```
-
-**Step 3**: Tambahkan navigation item di `src/data/dataNav.js` (opsional)
-
-### Menambah Data Baru
-
-**Format Standard untuk Image Object**:
-
-```js
-image: {
-  alt: "Deskripsi yang deskriptif",
-  webp: {
-    sm: "https://...",  // 400px width
-    md: "https://...",  // 800px width
-    lg: "https://..."   // 1200px width
-  },
-  jpeg: {
-    sm: "https://...",
-    md: "https://...",
-    lg: "https://..."
-  }
-}
-```
-
-**Tambah Tiket Baru** ke `ticketPackages`:
-
-```js
-{
-  id: 3,  // Increment ID
-  type: "ticket",
-  title: "Nama Paket Baru",
-  location: "Lokasi",
-  price: 15000,
-  facilities: ["Fasilitas 1", "Fasilitas 2"],
-  description: "Deskripsi detail...",
-  image: { ... }  // Gunakan format image standard
-}
-```
-
-**Tambah Destinasi Baru** ke `eateriesData`:
-
-```js
-{
-  id: 4,
-  name: "Nama Tempat",
-  category: "Cafe", // atau "Kuliner Lokal", "Dessert", "Resto"
-  rating: 4.5,
-  priceRange: "10k - 30k",
-  distance: "2.0 km",
-  image: { ... },
-  tags: ["Tag1", "Tag2"],
-  desc: "Deskripsi singkat..."
-}
-```
-
-### Menggunakan ResponsiveImage Component
-
-Di mana pun ada image object, gunakan `ResponsiveImage`:
-
-```jsx
-import ResponsiveImage from "../components/services/ResponsiveImage";
-
-// Dari data
-const { image, title } = ticketData;
-
-<ResponsiveImage
-  imageSet={image}
-  alt={title}
-  className="w-full h-64 object-cover rounded-lg"
-/>;
-```
-
-### API Integration Pattern
-
-```jsx
-import axios from "axios";
-import { useState } from "react";
-
-const API_BASE = "http://localhost:5000/api";
-
-export default function MyComponent() {
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-
-  const fetchData = async () => {
-    try {
-      setLoading(true);
-      const response = await axios.get(`${API_BASE}/tickets`);
-      // Handle response
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return <div>...</div>;
-}
-```
-
-### Link vs Navigate untuk Routing
-
-```jsx
-// Untuk links di UI yang jarang berubah → gunakan Link
-import { Link } from "react-router-dom";
-<Link to="/jelajahi" className="text-blue-600">
-  Jelajahi
-</Link>;
-
-// Untuk navigasi programmatik (setelah action) → gunakan navigate
-import { useNavigate } from "react-router-dom";
-const navigate = useNavigate();
-const handleOrder = async () => {
-  await createOrder();
-  navigate("/pesanan");
-};
-```
+- [x] Authentication (JWT-based)
+- [x] User registration & login
+- [x] Responsive design
+- [x] Product browsing & detail pages
+- [x] Checkout dengan quantity selection
+- [x] QR code generation
+- [x] Order history
+- [x] User profile management
+- [x] Admin dashboard
+- [x] Admin CRUD operations
+- [x] QR code scanner
+- [x] PWA support
+- [x] Email integration (backend)
+- [x] Push notifications (backend)
+- [x] Image optimization
+- [ ] Payment dashboard
+- [ ] Advanced analytics
+- [ ] Dark mode UI
 
 ---
 
-## 📚 Learning Resources
-
-- **React**: https://react.dev
-- **React Router**: https://reactrouter.com/
-- **TailwindCSS**: https://tailwindcss.com/
-- **Vite**: https://vitejs.dev/
-- **Axios**: https://axios-http.com/
-
----
-
-## 🤝 Contributing
-
-Ingin berkontribusi? Silakan:
-
-1. Fork repository
-2. Buat branch feature (`git checkout -b feature/amazing`)
-3. Commit (`git commit -m 'Add feature'`)
-4. Push (`git push origin feature/amazing`)
-5. Buat Pull Request
-
----
-
-## 🎟️ QR Code Generation di Success Page
-
-### Implementasi
-
-**Install**: `npm install qrcode.react`
-
-**Usage**:
-
-```jsx
-import { useEffect, useState } from "react";
-import QRCode from "qrcode.react";
-import { getCurrentUser } from "../utils/auth";
-
-const SuccessPage = () => {
-  const [order, setOrder] = useState(null);
-  const user = getCurrentUser();
-
-  useEffect(() => {
-    // Get order dari localStorage
-    const data = localStorage.getItem("pendingOrder");
-    if (data) setOrder(JSON.parse(data));
-  }, []);
-
-  return (
-    <div className="success-container">
-      <h1>Payment Success 🎉</h1>
-
-      {/* QR Code */}
-      {order && (
-        <QRCode
-          value={JSON.stringify(order)}
-          size={256}
-          level="H"
-          includeMargin={true}
-        />
-      )}
-
-      {/* Save to History (jika login) */}
-      {user && (
-        <button
-          onClick={() => {
-            const history = JSON.parse(localStorage.getItem("orders") || "[]");
-            history.push({
-              ...order,
-              userId: user.email,
-              createdAt: new Date(),
-            });
-            localStorage.setItem("orders", JSON.stringify(history));
-          }}
-        >
-          Lihat Riwayat
-        </button>
-      )}
-    </div>
-  );
-};
-```
-
-### Data dalam QR Code
-
-QR code berisi JSON object lengkap order:
-
-```json
-{
-  "id": 1,
-  "type": "ticket",
-  "title": "Paket Jeep Explore A",
-  "location": "Negeri Khayangan, Magelang",
-  "price": 350000,
-  "qty": 2,
-  "total": 700000,
-  "createdAt": "2026-05-05T10:30:00Z",
-  "userId": "user@email.com"
-}
-```
-
-### Fitur QR Code
-
-- ✅ Unique untuk setiap order
-- ✅ Bisa di-scan oleh admin dengan `React QR Scanner`
-- ✅ Size responsif (256px)
-- ✅ Error correction level tinggi (H)
-- ✅ Include margin untuk mudah di-scan
-
----
-
-**Last Updated**: May 2026  
-**Version**: 1.2.0 - Booking Flow + QR Code Integration  
-**Made with ❤️ using React 19.2, TailwindCSS 3.4, & qrcode.react 3.1.4**
+**Last Updated**: 2026-06-05
+**Version**: v2.0
+**Status**: Production Ready ✅
+**Demo**: https://wisataku-demo.vercel.app (TBD)

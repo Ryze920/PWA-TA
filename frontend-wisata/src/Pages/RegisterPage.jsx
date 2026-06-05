@@ -3,14 +3,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FiChevronDown, FiEye, FiEyeOff } from "react-icons/fi";
-
 import ResponsiveImage from "../components/services/ResponsiveImage";
 import LoadingScreen from "../components/services/LoadingScreen";
 
 import { Datalogin } from "../data/dataNav";
-
-// nanti kalau backend sudah jadi
-// import { registerUser } from "../utils/auth";
+import { authApi } from "../services/authApi";
 
 const RegisterPage = () => {
   const navigate = useNavigate();
@@ -43,13 +40,11 @@ const RegisterPage = () => {
 
   // HANDLE REGISTER
   const handleRegister = async () => {
-    // VALIDASI EMPTY
     if (!form.name || !form.email || !form.password || !form.confirmPassword) {
       alert("Semua field wajib diisi.");
       return;
     }
 
-    // VALIDASI EMAIL
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!emailRegex.test(form.email)) {
@@ -57,19 +52,16 @@ const RegisterPage = () => {
       return;
     }
 
-    // VALIDASI PASSWORD
     if (form.password.length < 8) {
       alert("Password minimal 8 karakter.");
       return;
     }
 
-    // VALIDASI CONFIRM PASSWORD
     if (form.password !== form.confirmPassword) {
       alert("Password tidak cocok.");
       return;
     }
 
-    // VALIDASI TERMS
     if (!agreed) {
       alert("Kamu harus menyetujui syarat & ketentuan.");
       return;
@@ -78,23 +70,24 @@ const RegisterPage = () => {
     setLoading(true);
 
     try {
-      // SIMULASI API
-      await new Promise((resolve) => setTimeout(resolve, 1500));
+      const result = await authApi.register({
+        name: form.name,
+        email: form.email,
+        password: form.password,
+      });
 
-      // NANTI BACKEND
-      // const res = await registerUser(form);
-
-      // if (!res.success) {
-      //   alert(res.message);
-      //   return;
-      // }
-
-      alert("Registrasi berhasil!");
+      alert(result.message || "Registrasi berhasil!");
 
       navigate("/login");
     } catch (error) {
-      console.error(error);
-      alert("Terjadi kesalahan saat registrasi.");
+      console.error("Register error:", error);
+
+      const backendMessage =
+        error.response?.data?.message ||
+        error.response?.data?.errors?.[0]?.msg ||
+        "Terjadi kesalahan saat registrasi.";
+
+      alert(backendMessage);
     } finally {
       setLoading(false);
     }
@@ -186,9 +179,10 @@ const RegisterPage = () => {
                          mt-1.5
                          leading-relaxed"
             >
-              Daftar dan mulai eksplorasi destinasi
+              Daftar dan mulai eksplorasi Wisata Kahyangan untuk menemukan
+              tempat dan pengalaman wisata terbaik.
               <br />
-              wisata terbaik Indonesia.
+              wisata nyaman dan menyenangkan.
             </p>
 
             {/* FORM */}
@@ -247,7 +241,7 @@ const RegisterPage = () => {
                 <input
                   name="email"
                   type="email"
-                  placeholder="email@contoh.com"
+                  placeholder="kahyanagn@gmail.com"
                   value={form.email}
                   onChange={handleChange}
                   className="w-full
@@ -427,7 +421,7 @@ const RegisterPage = () => {
                   <span className="text-[#008080] font-bold">
                     Kebijakan Privasi
                   </span>{" "}
-                  WisataKu.
+                  Wisata Kahyangan.
                 </p>
               </button>
 

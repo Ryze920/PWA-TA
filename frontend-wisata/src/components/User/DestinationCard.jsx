@@ -12,7 +12,7 @@ const DestinationCard = ({ destination }) => {
     >
       <ResponsiveImage
         imageSet={destination.image}
-        alt={destination.image.alt}
+        alt={destination.image?.alt || destination.title || "Destination Image"}
         className="w-[72px] h-[72px] rounded-2xl object-cover flex-shrink-0"
       />
       <div className="flex-1 min-w-0">

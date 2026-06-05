@@ -1,13 +1,13 @@
 const { verifyQrToken } = require("../services/qrService");
 
-//  Controller untuk admin, khususnya untuk scan QR code tiket saat pengunjung masuk
 const Order = require("../models/Order");
 const TicketPackage = require("../models/TicketPackage");
 const Destination = require("../models/Destination");
 const Banner = require("../models/Banner");
+const OfflineDailySale = require("../models/OfflineDailySale");
 const { Op } = require("sequelize");
+const User = require("../models/User");
 
-// POST /api/admin/scan
 // POST /api/admin/scan
 exports.scanOrderQr = async (req, res) => {
   try {
@@ -133,35 +133,54 @@ exports.scanOrderQr = async (req, res) => {
 
 exports.dashboard = async (req, res) => {
   try {
-    const today = new Date().toISOString().slice(0, 10);
+    const selectedDate =
+      req.query.date || new Date().toISOString().slice(0, 10);
 
-    const totalOrders = await Order.count();
+    // Range waktu berdasarkan WIB
+    // Contoh selectedDate: 2026-05-22
+    const startDate = new Date(`${selectedDate}T00:00:00.000+07:00`);
+    const endDate = new Date(`${selectedDate}T23:59:59.999+07:00`);
 
-    const todayOrders = await Order.count({
+    // Semua order online yang sudah PAID pada tanggal yang dipilih
+    const onlineOrders = await Order.findAll({
       where: {
+        paymentStatus: "PAID",
         createdAt: {
-          [Op.gte]: new Date(`${today}T00:00:00.000Z`),
-          [Op.lte]: new Date(`${today}T23:59:59.999Z`),
+          [Op.between]: [startDate, endDate],
         },
       },
+      order: [["createdAt", "DESC"]],
     });
+
+    const onlineRevenue = onlineOrders.reduce((sum, order) => {
+      return sum + Number(order.total || 0);
+    }, 0);
+
+    const onlineTicketsSold = onlineOrders.reduce((sum, order) => {
+      return sum + Number(order.qty || 0);
+    }, 0);
+
+    // Ambil penjualan offline berdasarkan tanggal yang dipilih
+    const offlineSale = await OfflineDailySale.findOne({
+      where: {
+        salesDate: selectedDate,
+      },
+    });
+
+    const offlineRevenue = Number(offlineSale?.totalAmount || 0);
+
+    const totalRevenue = onlineRevenue + offlineRevenue;
+
+    // Data ringkasan tambahan
+    const totalOrders = await Order.count();
+
+    const todayOrders = onlineOrders.length;
 
     const usedTickets = await Order.count({
       where: {
         status: "USED",
       },
     });
-
-    const paidOrders = await Order.findAll({
-      where: {
-        paymentStatus: "PAID",
-      },
-      attributes: ["total"],
-    });
-
-    const totalRevenue = paidOrders.reduce((sum, order) => {
-      return sum + order.total;
-    }, 0);
 
     const activeTickets = await TicketPackage.count({
       where: { isActive: true },
@@ -175,23 +194,136 @@ exports.dashboard = async (req, res) => {
       where: { isActive: true },
     });
 
-    res.json({
+    return res.json({
       success: true,
       message: "Dashboard analytics berhasil diambil",
       data: {
+        date: selectedDate,
+
+        // data baru yang dibutuhkan FE dashboard
+        onlineRevenue,
+        offlineRevenue,
+        totalRevenue,
+        onlineTicketsSold,
+        offlineSale,
+        onlineOrders,
+
+        // data lama tetap dikirim supaya tidak merusak kebutuhan lain
         totalOrders,
         todayOrders,
         usedTickets,
-        totalRevenue,
         activeTickets,
         activeDestinations,
         activeBanners,
       },
     });
   } catch (error) {
-    res.status(500).json({
+    console.error("DASHBOARD ERROR:", error);
+
+    return res.status(500).json({
       success: false,
       message: "Gagal mengambil dashboard analytics",
+      error: error.message,
+    });
+  }
+};
+
+// get all
+// GET /api/admin/orders
+exports.getAllOrders = async (req, res) => {
+  try {
+    const orders = await Order.findAll({
+      order: [["createdAt", "DESC"]],
+    });
+
+    return res.json({
+      success: true,
+      data: orders,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Gagal mengambil semua order",
+      error: error.message,
+    });
+  }
+};
+
+// GET /api/admin/users
+exports.getAllUsers = async (req, res) => {
+  try {
+    const users = await User.findAll({
+      attributes: {
+        exclude: ["password"],
+      },
+      order: [["createdAt", "DESC"]],
+    });
+
+    return res.json({
+      success: true,
+      message: "Data user berhasil diambil",
+      data: users,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Gagal mengambil data user",
+      error: error.message,
+    });
+  }
+};
+
+// DELETE /api/admin/users/:id
+exports.deleteUserByAdmin = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (req.user.id === id) {
+      return res.status(400).json({
+        success: false,
+        message: "Admin tidak bisa menghapus akun sendiri",
+      });
+    }
+
+    const user = await User.findByPk(id);
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User tidak ditemukan",
+      });
+    }
+
+    if (user.role === "ADMIN") {
+      return res.status(403).json({
+        success: false,
+        message: "Akun admin tidak boleh dihapus dari menu ini",
+      });
+    }
+
+    // Supaya riwayat order tetap aman jika ada relasi userId
+    await Order.update(
+      { userId: null },
+      {
+        where: {
+          userId: id,
+        },
+      },
+    );
+
+    await user.destroy();
+
+    return res.json({
+      success: true,
+      message: "User berhasil dihapus",
+      data: {
+        deletedUserId: id,
+      },
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Gagal menghapus user",
       error: error.message,
     });
   }

@@ -51,3 +51,7 @@ exports.createSnapTransaction = async (order, customer) => {
 exports.handleNotification = async (notificationJson) => {
   return await coreApi.transaction.notification(notificationJson);
 };
+
+exports.getTransactionStatus = async (midtransOrderId) => {
+  return await coreApi.transaction.status(midtransOrderId);
+};
