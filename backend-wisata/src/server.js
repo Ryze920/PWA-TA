@@ -20,14 +20,14 @@ const offlineSaleRoutes = require("./routes/offlineSaleRoutes");
 const reportRoutes = require("./routes/reportRoutes");
 const mailRoutes = require("./routes/mailRoutes");
 
-const app = express(); // ← deklarasi PERTAMA
+const app = express();
 
 // Middleware — urutan penting!
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-//  Admin Ganteng
+//  Admin Routes
 app.use("/api/admin", adminRoutes);
 // Routes
 app.use("/api/auth", authRoutes);

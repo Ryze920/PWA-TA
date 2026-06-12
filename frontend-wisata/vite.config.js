@@ -1,3 +1,5 @@
+// vite.config.js
+
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
@@ -5,26 +7,81 @@ import { VitePWA } from "vite-plugin-pwa";
 export default defineConfig({
   plugins: [
     react(),
+
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["favicon.ico", "apple-touch-icon.png", "masked-icon.svg"],
+
+      includeAssets: [
+        "favicon.ico",
+        "apple-touch-icon.png",
+        "pwa-192x192.png",
+        "pwa-512x512.png",
+        "screenshots/mobile-home.png",
+        "screenshots/desktop-home.png",
+      ],
+
       manifest: {
-        name: "Wisata App",
-        short_name: "Wisata",
+        name: "Wisataku Kahyangan",
+        short_name: "Kahyangan",
         description: "Aplikasi Tiket Wisata Online & Offline",
-        theme_color: "#ffffff",
+
+        start_url: "/",
+        scope: "/",
+        display: "standalone",
+        orientation: "portrait",
+
+        theme_color: "#008080",
+        background_color: "#ffffff",
+
+        lang: "id",
+        categories: ["travel", "tourism", "tickets"],
+
         icons: [
           {
-            src: "pwa-192x192.png",
+            src: "/pwa-192x192.png",
             sizes: "192x192",
             type: "image/png",
+            purpose: "any",
           },
           {
-            src: "pwa-512x512.png",
+            src: "/pwa-512x512.png",
             sizes: "512x512",
             type: "image/png",
+            purpose: "any",
+          },
+          {
+            src: "/pwa-512x512.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "maskable",
           },
         ],
+
+        screenshots: [
+          {
+            src: "/screenshots/mobile-home.png",
+            sizes: "780x1688",
+            type: "image/png",
+            label: "Tampilan mobile Wisataku Kahyangan",
+          },
+          {
+            src: "/screenshots/desktop-home.png",
+            sizes: "2560x1440",
+            type: "image/png",
+            form_factor: "wide",
+            label: "Tampilan desktop Wisataku Kahyangan",
+          },
+        ],
+      },
+
+      workbox: {
+        cleanupOutdatedCaches: true,
+        clientsClaim: true,
+        skipWaiting: true,
+      },
+
+      devOptions: {
+        enabled: true,
       },
     }),
   ],

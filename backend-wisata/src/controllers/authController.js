@@ -186,10 +186,6 @@ exports.forgotPassword = async (req, res) => {
       otp,
     });
 
-    if (process.env.NODE_ENV !== "production") {
-      console.log(`[DEV OTP RESET] ${user.email}: ${otp}`);
-    }
-
     return res.json({
       success: true,
       message: "Jika email terdaftar, kode OTP akan dikirim ke email tersebut",
