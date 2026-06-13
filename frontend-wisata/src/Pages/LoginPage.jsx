@@ -135,16 +135,13 @@ const LoginPage = () => {
                        px-5 pt-6 pb-8 flex flex-col"
           >
             <h1 className="text-[22px] font-extrabold text-[#008080]">
-              Pesan Tiketmu! 🎟️
+              Pesan Tiketmu!
             </h1>
 
-            <p
-              className="text-[11px] text-gray-400 font-medium
-                         mt-1.5 leading-relaxed"
-            >
-              Masuk untuk jelajahi dan pesan destinasi
+            <p className="text-[11px] text-gray-400 font-medium mt-1.5 leading-relaxed">
+              Satu langkah menuju destinasi terbaik. Masuk dan
               <br />
-              wisata favoritmu di seluruh Indonesia.
+              pesan tiket wisata favoritmu di WisataKu Negeri Kahyangan.
             </p>
 
             {/* FORM */}

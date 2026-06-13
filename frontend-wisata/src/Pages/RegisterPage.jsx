@@ -169,7 +169,7 @@ const RegisterPage = () => {
           >
             {/* TITLE */}
             <h1 className="text-[21px] font-extrabold text-[#008080] leading-tight">
-              Buat Akun Baru 🚀
+              Buat Akun Baru
             </h1>
 
             <p
