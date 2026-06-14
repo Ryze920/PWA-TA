@@ -7,6 +7,7 @@ import ResponsiveImage from "../components/services/ResponsiveImage";
 import SkeletonCard from "../components/services/SkeletonCard";
 import { FaWhatsapp, FaInstagram, FaFacebookF, FaTiktok } from "react-icons/fa";
 import { jelajahiApi } from "../services/jelajahiApi";
+import { FaFire } from "react-icons/fa";
 
 const JelajahiPage = () => {
   const navigate = useNavigate();
@@ -47,7 +48,8 @@ const JelajahiPage = () => {
             Explore <span className="text-yellow-400">Kahyangan </span>
           </h1>
           <p className="text-teal-100/80 mt-2 text-sm">
-            Tempat Nongkrong dan Staycation paling hits! 🔥
+            Tempat Nongkrong dan Staycation paling hits!{" "}
+            <FaFire className="inline-block ml-1" />
           </p>
         </div>
       </div>

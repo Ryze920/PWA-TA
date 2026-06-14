@@ -162,8 +162,8 @@ const JelajahDetail = ({ data }) => {
             </div>
 
             <div>
-              <p className="text-[9px] font-bold text-gray-400 uppercase tracking-wide">
-                Estimasi
+              <p className="text-[9px] font-bold text-gray-400  tracking-wide">
+                Estimasi Harga/orang
               </p>
               <p className="text-[11px] font-bold text-[#008080] mt-0.5 leading-tight">
                 {data.priceRange || "-"}

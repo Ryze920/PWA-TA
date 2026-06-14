@@ -1,7 +1,38 @@
 // src/Pages/AboutUsPage.jsx
-import { FiSun, FiCloud } from "react-icons/fi";
-import { GiCastle, GiPegasus, GiMountainRoad } from "react-icons/gi";
+import { FiSun, FiCloud, FiImage } from "react-icons/fi";
+import { GiCastle, GiPegasus } from "react-icons/gi";
 import { MdForest } from "react-icons/md";
+import ResponsiveImage from "../components/services/ResponsiveImage";
+
+// --- IMPORT ASSETS GAMBAR ---
+import AboutUs2 from "../assets/LautanAwan.webp";
+import AboutUs1 from "../assets/Kastil.webp";
+import AboutUs3 from "../assets/AboutUs2.webp";
+import AboutUs4 from "../assets/AboutUs3.webp";
+
+// --- DATA DUMMY UNTUK STRUKTUR RESPONSIVE IMAGE ---
+const galleryData = [
+  {
+    id: 1,
+    title: "Benteng Kahyangan",
+    image: AboutUs1,
+    span: "col-span-2 h-40 md:h-48",
+  },
+  {
+    id: 2,
+    title: "Lautan Awan",
+    image: AboutUs2,
+    span: "col-span-1 h-72 md:h-80 row-span-2",
+  },
+
+  {
+    id: 4,
+    title: "Skybridge",
+    image: AboutUs4,
+
+    span: "col-span-3 md:col-span-2 h-44 md:h-40",
+  },
+];
 
 const AboutUsPage = () => {
   return (
@@ -10,7 +41,7 @@ const AboutUsPage = () => {
       style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
     >
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,800;1,700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght=400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;0,800;1,700&display=swap');
 
         .fade-up {
           animation: fadeUp 0.7s ease both;
@@ -21,15 +52,12 @@ const AboutUsPage = () => {
         }
         .delay-1 { animation-delay: 0.10s; }
         .delay-2 { animation-delay: 0.20s; }
-        .delay-3 { animation-delay: 0.30s; }
+        .delay-3 { animation-delay: 0.20s; }
         .delay-4 { animation-delay: 0.40s; }
         .delay-5 { animation-delay: 0.55s; }
 
         .hero-bg {
           background: linear-gradient(170deg, #004f4f 0%, #008282 55%, #00b3a4 100%);
-        }
-        .cloud-shape {
-          border-radius: 60% 60% 50% 50% / 40% 40% 60% 60%;
         }
         .contact-card:hover {
           transform: translateY(-2px);
@@ -41,16 +69,10 @@ const AboutUsPage = () => {
         .divider-wave {
           clip-path: ellipse(110% 60% at 50% 100%);
         }
-        .tag-pill {
-          background: rgba(0,130,130,0.08);
-          color: #008282;
-          border: 1px solid rgba(0,130,130,0.18);
-        }
       `}</style>
 
       {/* ── HERO ── */}
       <div className="hero-bg relative overflow-hidden px-5 pt-14 pb-20">
-        {/* Decorative blobs */}
         <div
           className="absolute -top-10 -right-10 w-52 h-52 opacity-10"
           style={{
@@ -66,14 +88,12 @@ const AboutUsPage = () => {
           }}
         />
 
-        {/* Badge */}
         <div className="fade-up flex justify-center mb-5">
           <span className="inline-flex items-center gap-1.5 bg-white/15 text-white text-[11px] font-semibold uppercase tracking-widest px-4 py-1.5 rounded-full border border-white/25">
             <span>✦</span> Tentang Kami
           </span>
         </div>
 
-        {/* Title */}
         <div className="fade-up delay-1 text-center">
           <h1
             className="text-white leading-tight mb-2"
@@ -90,7 +110,6 @@ const AboutUsPage = () => {
           </p>
         </div>
 
-        {/* Stat pills */}
         <div className="fade-up delay-2 flex justify-center gap-3 mt-7 flex-wrap">
           {[
             { icon: <FiSun size={13} />, label: "Wisata Alam" },
@@ -106,13 +125,12 @@ const AboutUsPage = () => {
           ))}
         </div>
 
-        {/* Wave bottom */}
         <div className="absolute bottom-0 left-0 right-0 h-10 bg-white divider-wave" />
       </div>
 
       {/* ── BODY ── */}
       <div className="px-5 -mt-2 pb-12 max-w-lg mx-auto">
-        {/* — Tagline card — */}
+        {/* Tagline card */}
         <div
           className="fade-up delay-2 bg-white rounded-3xl border border-gray-100 shadow-sm p-5 mb-5"
           style={{ boxShadow: "0 4px 24px rgba(0,130,130,0.07)" }}
@@ -133,7 +151,7 @@ const AboutUsPage = () => {
           </p>
         </div>
 
-        {/* — About section — */}
+        {/* About section */}
         <div className="fade-up delay-3 mb-6">
           <div className="flex items-center gap-2 mb-3">
             <div
@@ -163,14 +181,9 @@ const AboutUsPage = () => {
             </span>
             , kini hadir lebih megah dengan identitas baru yang lebih ikonik.
           </p>
-          <p className="text-gray-600 text-sm leading-relaxed">
-            Saat kabut pagi menyelimuti area ini, Negeri Kahyangan benar-benar
-            terasa seperti surga di langit — sebuah pengalaman yang tak akan
-            terlupakan bagi setiap pengunjung.
-          </p>
         </div>
 
-        {/* — Highlights — */}
+        {/* Highlights */}
         <div className="fade-up delay-3 mb-7">
           <div className="flex items-center gap-2 mb-3">
             <div
@@ -222,7 +235,42 @@ const AboutUsPage = () => {
           </div>
         </div>
 
-        {/* — Vision strip — */}
+        <div className="fade-up delay-3 mb-7">
+          <div className="flex items-center gap-2 mb-4">
+            <div
+              className="w-1 h-6 rounded-full"
+              style={{
+                background: "linear-gradient(180deg, #008282, #00c2b8)",
+              }}
+            />
+            <h2 className="font-bold text-gray-800 text-base flex items-center gap-2">
+              <FiImage className="text-[#008080]" /> Galeri Dokumentasi
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 rounded-3xl overflow-hidden bg-gray-50 p-2.5 border border-gray-100 shadow-inner">
+            {galleryData.map((item) => (
+              <div
+                key={item.id}
+                className={`${item.span} rounded-2xl overflow-hidden relative group cursor-pointer border border-white/50 shadow-sm transition-all duration-300`}
+              >
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent z-10 opacity-80 group-hover:opacity-100 transition-opacity duration-300" />
+
+                <ResponsiveImage
+                  imageSet={item.image}
+                  alt={item.title}
+                  className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                />
+
+                <span className="absolute bottom-3 left-3 z-20 text-[10px] md:text-xs font-bold text-white tracking-wide bg-black/30 backdrop-blur-xs px-2.5 py-1 rounded-xl border border-white/10 shadow-sm">
+                  {item.title}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Vision strip */}
         <div
           className="fade-up delay-4 rounded-3xl p-5 mb-7 relative overflow-hidden"
           style={{
@@ -244,7 +292,7 @@ const AboutUsPage = () => {
           </p>
         </div>
 
-        {/* — Kontak — */}
+        {/* Kontak */}
         <div className="fade-up delay-4 mb-2">
           <div className="flex items-center gap-2 mb-3">
             <div
@@ -257,9 +305,8 @@ const AboutUsPage = () => {
           </div>
 
           <div className="flex flex-col gap-3">
-            {/* Phone */}
             <a
-              href="tel:+628151071 0464"
+              href="https://wa.me/6281510710464"
               className="contact-card flex items-center gap-3.5 bg-white border border-gray-100 rounded-2xl px-4 py-3.5"
               style={{ boxShadow: "0 2px 10px rgba(0,0,0,0.04)" }}
             >
@@ -301,7 +348,6 @@ const AboutUsPage = () => {
               </svg>
             </a>
 
-            {/* Email */}
             <a
               href="mailto:negerikahyangan20@gmail.com"
               className="contact-card flex items-center gap-3.5 bg-white border border-gray-100 rounded-2xl px-4 py-3.5"
@@ -346,7 +392,6 @@ const AboutUsPage = () => {
               </svg>
             </a>
 
-            {/* Alamat */}
             <div
               className="contact-card flex items-center gap-3.5 bg-white border border-gray-100 rounded-2xl px-4 py-3.5"
               style={{ boxShadow: "0 2px 10px rgba(0,0,0,0.04)" }}
@@ -381,7 +426,7 @@ const AboutUsPage = () => {
           </div>
         </div>
 
-        {/* — Footer note — */}
+        {/* Footer note */}
         <div className="fade-up delay-5 mt-8 text-center">
           <div
             className="w-10 h-1 rounded-full mx-auto mb-3"

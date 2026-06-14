@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { FiBell, FiSearch, FiChevronRight } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
-
+import { HiOutlineTicket } from "react-icons/hi";
 import ResponsiveImage from "../components/services/ResponsiveImage";
 import SkeletonCard from "../components/services/SkeletonCard";
 
@@ -64,8 +64,9 @@ const PesananPage = () => {
             <p className="text-xs text-teal-100 font-semibold uppercase tracking-wider mb-1">
               Riwayat
             </p>
-            <h1 className="text-2xl font-extrabold text-white drop-shadow-sm">
-              Pesanan Kamu 🎟️
+            <h1 className="text-2xl font-extrabold text-white drop-shadow-sm flex items-center gap-2 leading-none">
+              <span>Pesanan Kamu</span>
+              <HiOutlineTicket className="text-2xl text-white translate-y-[1px]" />
             </h1>
           </div>
 

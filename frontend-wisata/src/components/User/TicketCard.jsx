@@ -1,5 +1,6 @@
 import ResponsiveImage from "../services/ResponsiveImage";
 import { useNavigate } from "react-router-dom";
+import { FiMapPin } from "react-icons/fi";
 
 const TicketCard = ({ ticket }) => {
   const navigate = useNavigate();
@@ -21,7 +22,7 @@ const TicketCard = ({ ticket }) => {
               {ticket.title}
             </p>
             <p className="text-[11px] text-gray-400 truncate mt-0.5">
-              📍 {ticket.location}
+              <FiMapPin className="inline-block mr-1" /> {ticket.location}
             </p>
           </div>
           {ticket.isHot && (

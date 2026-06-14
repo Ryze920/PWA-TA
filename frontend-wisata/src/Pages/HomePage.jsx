@@ -1,12 +1,21 @@
 // src/Pages/HomePage.jsx
-
 import { getCurrentUser } from "../utils/auth";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Banner from "../components/User/Banner";
 import TicketCard from "../components/User/TicketCard";
 import DestinationCard from "../components/User/DestinationCard";
-import { FiBell, FiX } from "react-icons/fi";
+import {
+  FiBell,
+  FiX,
+  FiMap,
+  FiEye,
+  FiEyeOff,
+  FiChevronRight,
+  FiPlus,
+  FiInfo,
+} from "react-icons/fi";
+import { HiOutlineTicket } from "react-icons/hi";
 import ResponsiveImage from "../components/services/ResponsiveImage";
 import {
   SkeletonBanner,
@@ -14,62 +23,73 @@ import {
   SkeletonDestination,
 } from "../components/services/SkeletonUI";
 import DefaultAvatar from "../Image/Default-Avatar.png";
-
 import { ticketApi } from "../services/ticketApi";
 import { bannerApi } from "../services/bannerApi";
 import { destinationApi } from "../services/destinationApi";
 
-// ─── Section Header ──────────────────────────────────────────────────────────
-const SectionHeader = ({ title, showAll, onToggle, total }) => (
+// ── konstanta ─────────────────────────────────────────────────────────────────
+const TICKETS_DEFAULT_MOBILE = 2;
+const TICKETS_DEFAULT_DESKTOP = 4;
+const DESTINATIONS_DEFAULT = 3;
+
+// ── section header ─────────────────────────────────────────────────────────────
+const SectionHeader = ({ title, icon: Icon, showAll, onToggle, total }) => (
   <div className="flex justify-between items-center mb-3">
-    <h2 className="text-[15px] font-extrabold text-gray-900">{title}</h2>
+    <h2 className="text-[15px] font-extrabold text-gray-900 flex items-center gap-1.5">
+      <Icon className="text-[#008080] text-base" />
+      {title}
+    </h2>
     {total > 0 && (
       <button
         onClick={onToggle}
-        className={`text-[11px] font-bold px-3 py-1.5 rounded-full transition-all active:scale-95 ${
-          showAll
-            ? "text-white bg-[#008080] shadow-md shadow-teal-500/20"
-            : "text-[#008080] bg-[#e0f2f1]"
-        }`}
+        className={`flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5
+                    rounded-full transition-all active:scale-95
+                    ${
+                      showAll
+                        ? "text-white bg-[#008080] shadow-md shadow-teal-500/20"
+                        : "text-[#008080] bg-[#e0f2f1]"
+                    }`}
       >
+        {showAll ? (
+          <FiEyeOff className="text-xs" />
+        ) : (
+          <FiEye className="text-xs" />
+        )}
         {showAll ? "Sembunyikan" : "Lihat Semua"}
       </button>
     )}
   </div>
 );
 
-// ─── Constants ───────────────────────────────────────────────────────────────
-const TICKETS_DEFAULT = 2;
-const DESTINATIONS_DEFAULT = 3;
-// ─── HomePage ─────────────────────────────────────────────────────────────────
+// ── HomePage ──────────────────────────────────────────────────────────────────
 const HomePage = () => {
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
-
   const [banners, setBanners] = useState([]);
   const [tickets, setTickets] = useState([]);
   const [destinations, setDestinations] = useState([]);
-
   const [currentUser, setCurrentUser] = useState(getCurrentUser());
   const [showNotifPrompt, setShowNotifPrompt] = useState(false);
-
   const [showAllTickets, setShowAllTickets] = useState(false);
-  const [showAllDestinations, setShowAllDestinations] = useState(false);
+  const [showAllDest, setShowAllDest] = useState(false);
 
   const isGuest = !currentUser;
   const displayName = currentUser?.name || "Guest";
-  const displayGreeting = isGuest ? "Silakan eksplor 👀" : "Siap Berlibur ?";
+  const displayGreeting = isGuest ? "Silakan eksplor" : "Siap Berlibur?";
   const avatarImage = currentUser?.avatar || DefaultAvatar;
 
-  // Slice data sesuai mode
+  // jumlah default berbeda mobile vs desktop
+  const ticketDefault =
+    window.innerWidth >= 768 ? TICKETS_DEFAULT_DESKTOP : TICKETS_DEFAULT_MOBILE;
+
   const visibleTickets = showAllTickets
     ? tickets
-    : tickets.slice(0, TICKETS_DEFAULT);
-  const visibleDestinations = showAllDestinations
+    : tickets.slice(0, ticketDefault);
+  const visibleDest = showAllDest
     ? destinations
     : destinations.slice(0, DESTINATIONS_DEFAULT);
 
-  // [FE] Fetch data dari backend
+  // semua useEffect & fetch — TIDAK DIUBAH
   useEffect(() => {
     const fetchHomeData = async () => {
       try {
@@ -94,46 +114,36 @@ const HomePage = () => {
     setCurrentUser(getCurrentUser());
   }, []);
 
-  // [FE] Pop-up izin notifikasi
   useEffect(() => {
     const notifTimer = setTimeout(() => {
       if (!("Notification" in window)) return;
       const permission = Notification.permission;
       const hasPrompted = localStorage.getItem("pwa_notif_prompted");
-      if (permission === "default" && !hasPrompted) {
-        setShowNotifPrompt(true);
-      }
+      if (permission === "default" && !hasPrompted) setShowNotifPrompt(true);
     }, 2500);
     return () => clearTimeout(notifTimer);
   }, []);
 
-  // [FE] Deteksi banner baru
   useEffect(() => {
     if (!banners || banners.length === 0) return;
-    const getBannerKey = (banner) => {
-      if (banner.createdAt) return new Date(banner.createdAt).getTime();
-      const numericId = Number(banner.id);
-      return Number.isNaN(numericId) ? 0 : numericId;
+    const getBannerKey = (b) => {
+      if (b.createdAt) return new Date(b.createdAt).getTime();
+      const n = Number(b.id);
+      return Number.isNaN(n) ? 0 : n;
     };
-    const bannerKeys = banners.map(getBannerKey);
-    const currentMaxBannerKey = Math.max(...bannerKeys);
-    const savedMaxBannerKey = localStorage.getItem("last_seen_banner_key");
-    if (savedMaxBannerKey && currentMaxBannerKey > Number(savedMaxBannerKey)) {
-      const newBanner = banners.find(
-        (b) => getBannerKey(b) === currentMaxBannerKey,
-      );
+    const keys = banners.map(getBannerKey);
+    const cur = Math.max(...keys);
+    const saved = localStorage.getItem("last_seen_banner_key");
+    if (saved && cur > Number(saved)) {
+      const nb = banners.find((b) => getBannerKey(b) === cur);
       if ("Notification" in window && Notification.permission === "granted") {
         new Notification("🎉 Event Baru di WisataKu!", {
-          body: `Jangan lewatkan: ${newBanner?.title || "Event terbaru"}`,
+          body: `Jangan lewatkan: ${nb?.title || "Event terbaru"}`,
           icon: "/vite.svg",
-          badge: "/vite.svg",
         });
       }
     }
-    localStorage.setItem(
-      "last_seen_banner_key",
-      currentMaxBannerKey.toString(),
-    );
+    localStorage.setItem("last_seen_banner_key", cur.toString());
   }, [banners]);
 
   const handleAllowNotif = async () => {
@@ -159,40 +169,60 @@ const HomePage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#f6f7f9] font-[Plus_Jakarta_Sans] pb-1 md:pb-0 md:pl-[220px] relative">
-      {/* ── POP-UP NOTIFIKASI ── */}
+    <div
+      className="min-h-screen bg-[#f6f7f9] font-[Plus_Jakarta_Sans]
+                    pb-28 md:pb-0 md:pl-[220px] relative"
+    >
+      {/* ── NOTIF POPUP ── */}
       {showNotifPrompt && (
         <div
-          className="fixed inset-0 z-[100] flex items-end justify-center px-4 pb-24 md:items-center md:pb-0 backdrop-blur-sm animate-[fadeIn_0.3s_ease-out]"
+          className="fixed inset-0 z-[100] flex items-end justify-center
+                     px-4 pb-24 md:items-center md:pb-0
+                     backdrop-blur-sm animate-[fadeIn_0.3s_ease-out]"
           style={{ background: "rgba(0,0,0,0.3)" }}
         >
-          <div className="bg-white w-full max-w-sm rounded-[24px] shadow-2xl p-6 relative animate-[slideUp_0.4s_ease-out]">
+          <div
+            className="bg-white w-full max-w-sm rounded-[24px] shadow-2xl p-6 relative
+                          animate-[slideUp_0.4s_ease-out]"
+          >
             <button
               onClick={handleDismissNotif}
-              className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 bg-gray-50 rounded-full p-1.5 transition-colors"
+              className="absolute top-4 right-4 text-gray-400 hover:text-gray-600
+                         bg-gray-50 rounded-full p-1.5 transition-colors"
             >
               <FiX className="text-lg" />
             </button>
-            <div className="w-14 h-14 bg-teal-50 rounded-full flex items-center justify-center mb-4">
-              <FiBell className="text-2xl text-[#008080]" />
+
+            {/* icon */}
+            <div
+              className="w-12 h-12 bg-[#e0f2f1] rounded-full flex items-center
+                            justify-center mb-4"
+            >
+              <FiBell className="text-xl text-[#008080]" />
             </div>
-            <h3 className="text-lg font-extrabold text-gray-900 mb-2">
+
+            <h3 className="text-[16px] font-extrabold text-gray-900 mb-1.5">
               Jangan Ketinggalan Promo!
             </h3>
-            <p className="text-sm text-gray-500 mb-6 leading-relaxed">
-              Aktifkan notifikasi untuk mendapatkan info diskon tiket wisata dan
-              event terbaru langsung di HP kamu.
+            <p className="text-[12px] text-gray-400 leading-relaxed mb-5">
+              Aktifkan notifikasi untuk info diskon tiket wisata dan event
+              terbaru langsung di HP kamu.
             </p>
-            <div className="flex gap-3">
+
+            <div className="flex gap-2.5">
               <button
                 onClick={handleDismissNotif}
-                className="flex-1 py-3 rounded-xl text-sm font-bold text-gray-500 bg-gray-50 hover:bg-gray-100 transition-colors active:scale-95"
+                className="flex-1 py-3 rounded-[14px] text-[12px] font-bold
+                           text-gray-500 bg-gray-50 hover:bg-gray-100
+                           transition-colors active:scale-95"
               >
                 Nanti Saja
               </button>
               <button
                 onClick={handleAllowNotif}
-                className="flex-1 py-3 rounded-xl text-sm font-bold text-white bg-[#008080] hover:bg-teal-700 transition-all shadow-lg shadow-teal-500/20 active:scale-95"
+                className="flex-1 py-3 rounded-[14px] text-[12px] font-bold
+                           text-white bg-[#008080] hover:bg-[#005f5f]
+                           transition-colors active:scale-95"
               >
                 Aktifkan
               </button>
@@ -202,7 +232,10 @@ const HomePage = () => {
       )}
 
       {/* ── HEADER ── */}
-      <div className="bg-[#008080] pt-11 pb-20 px-5 relative overflow-hidden md:mx-6 md:mt-6 md:rounded-[20px] md:pt-6 md:pb-6 md:px-6">
+      <div
+        className="bg-[#008080] pt-11 pb-20 px-5 relative overflow-hidden
+                      md:mx-6 md:mt-6 md:rounded-[20px] md:pt-6 md:pb-6 md:px-6"
+      >
         <div className="absolute -top-12 -right-12 w-40 h-40 rounded-full bg-white/[0.06]" />
         <div className="absolute -bottom-8 left-6 w-20 h-20 rounded-full bg-white/[0.04]" />
 
@@ -215,82 +248,111 @@ const HomePage = () => {
             />
             <div>
               <p className="text-[11px] text-white/70 font-medium">
-                Buat Harimu Asik 😎
+                Buat Harimu Asik
               </p>
               <h1 className="text-[18px] md:text-[20px] font-extrabold text-white leading-tight">
                 Hi, {displayName}!
               </h1>
-              <div className="inline-flex items-center gap-1 mt-1 bg-white/14 border border-white/18 rounded-full px-2.5 py-1">
-                <span className="text-[10px] text-yellow-400 font-700">
-                  🎯 {displayGreeting}
+              <div
+                className="inline-flex items-center gap-1.5 mt-1
+                              bg-white/14 border border-white/18 rounded-full px-2.5 py-1"
+              >
+                <FiMap className="text-yellow-400 text-[11px]" />
+                <span className="text-[10px] text-yellow-400 font-bold">
+                  {displayGreeting}
                 </span>
               </div>
             </div>
           </div>
 
+          {/* info button — navigate ke /about */}
           <button
             onClick={() => navigate("/about")}
-            className="w-10 h-10 rounded-[13px] bg-white/14 hover:bg-white/22 active:scale-95 border border-white/25 flex items-center justify-center relative transition-all"
+            className="w-10 h-10 rounded-[13px] bg-white/14 hover:bg-white/22
+                       active:scale-95 border border-white/25 flex items-center
+                       justify-center relative transition-all"
           >
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="white"
-              strokeWidth="2"
-              strokeLinecap="round"
-            >
-              <rect x="3" y="3" width="18" height="18" rx="4" />
-              <path d="M12 8v4M12 16h.01" />
-            </svg>
-            <span className="absolute top-[7px] right-[7px] w-[7px] h-[7px] bg-yellow-400 rounded-full border-[1.5px] border-[#008282]" />
+            <FiInfo className="text-white text-lg" />
+            <span
+              className="absolute top-[7px] right-[7px] w-[7px] h-[7px]
+                             bg-yellow-400 rounded-full border-[1.5px] border-[#008282]"
+            />
           </button>
         </div>
       </div>
 
       {/* ── CONTENT ── */}
-      <div className="px-4 -mt-12 relative z-10 space-y-6 md:px-6 md:mt-4 md:space-y-5">
+      <div
+        className="px-4 -mt-12 relative z-10 space-y-6
+                      md:px-6 md:mt-4 md:space-y-5"
+      >
         {/* Banner */}
         {loading ? <SkeletonBanner /> : <Banner banners={banners} />}
 
         {/* ── Tiket Paket ── */}
         <div>
           <SectionHeader
-            title="Tiket Paket 🎟️"
+            title="Tiket Paket"
+            icon={HiOutlineTicket}
             showAll={showAllTickets}
             onToggle={() => setShowAllTickets((p) => !p)}
             total={tickets.length}
           />
 
           {loading ? (
-            /* skeleton — 2 kolom */
-            <div className="grid grid-cols-2 gap-3">
-              {[1, 2].map((n) => (
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+              {[1, 2, 3, 4].map((n) => (
                 <SkeletonTicket key={n} />
               ))}
             </div>
           ) : (
             <>
-              {/* Selalu grid 2 kolom, expand ke bawah */}
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+              {/*
+                mobile  → 2 kolom
+                desktop → 4 kolom (default 4, expand ke bawah saat lihat semua)
+              */}
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
                 {visibleTickets.map((ticket) => (
                   <TicketCard key={ticket.id} ticket={ticket} />
                 ))}
               </div>
 
-              {/* Hint sisa item */}
-              {!showAllTickets && tickets.length > TICKETS_DEFAULT && (
+              {/* hint sisa — mobile */}
+              {!showAllTickets && tickets.length > TICKETS_DEFAULT_MOBILE && (
                 <button
                   onClick={() => setShowAllTickets(true)}
-                  className="w-full mt-3 py-2.5 rounded-2xl border border-dashed border-[#008080]/40 text-[12px] font-bold text-[#008080] bg-white hover:bg-[#e0f2f1] transition-all active:scale-[0.98]"
+                  className="md:hidden w-full mt-3 py-2.5 rounded-[14px]
+                             border border-dashed border-[#008080]/35
+                             text-[12px] font-bold text-[#008080] bg-white
+                             hover:bg-[#e0f2f1] transition-all active:scale-[0.98]
+                             flex items-center justify-center gap-1.5"
                 >
-                  + {tickets.length - TICKETS_DEFAULT} tiket lainnya
+                  <FiPlus className="text-xs" />
+                  {tickets.length - TICKETS_DEFAULT_MOBILE} tiket lainnya
                 </button>
               )}
 
-              {showAllTickets && tickets.length > TICKETS_DEFAULT && (
-                <p className="text-center text-[11px] text-gray-400 mt-3">
+              {/* hint sisa — desktop */}
+              {!showAllTickets && tickets.length > TICKETS_DEFAULT_DESKTOP && (
+                <button
+                  onClick={() => setShowAllTickets(true)}
+                  className="hidden md:flex w-full mt-3 py-2.5 rounded-[14px]
+                             border border-dashed border-[#008080]/35
+                             text-[12px] font-bold text-[#008080] bg-white
+                             hover:bg-[#e0f2f1] transition-all active:scale-[0.98]
+                             items-center justify-center gap-1.5"
+                >
+                  <FiPlus className="text-xs" />
+                  {tickets.length - TICKETS_DEFAULT_DESKTOP} tiket lainnya
+                </button>
+              )}
+
+              {showAllTickets && tickets.length > ticketDefault && (
+                <p
+                  className="text-center text-[11px] text-gray-400 mt-3 flex
+                              items-center justify-center gap-1"
+                >
+                  <HiOutlineTicket className="text-xs text-[#008080]" />
                   Menampilkan semua {tickets.length} tiket
                 </p>
               )}
@@ -301,14 +363,14 @@ const HomePage = () => {
         {/* ── Destinasi Lain ── */}
         <div>
           <SectionHeader
-            title="Destinasi Lain 🗺️"
-            showAll={showAllDestinations}
-            onToggle={() => setShowAllDestinations((p) => !p)}
+            title="Destinasi Lain"
+            icon={FiMap}
+            showAll={showAllDest}
+            onToggle={() => setShowAllDest((p) => !p)}
             total={destinations.length}
           />
 
           {loading ? (
-            /* skeleton — 1 kolom, 3 baris */
             <div className="flex flex-col gap-3">
               {[1, 2, 3].map((n) => (
                 <SkeletonDestination key={n} />
@@ -316,9 +378,8 @@ const HomePage = () => {
             </div>
           ) : (
             <>
-              {/* 1 kolom mobile, 2 kolom desktop */}
               <div className="flex flex-col gap-3 md:grid md:grid-cols-2">
-                {visibleDestinations.map((destination) => (
+                {visibleDest.map((destination) => (
                   <DestinationCard
                     key={destination.id}
                     destination={destination}
@@ -326,24 +387,29 @@ const HomePage = () => {
                 ))}
               </div>
 
-              {/* Hint sisa item */}
-              {!showAllDestinations &&
-                destinations.length > DESTINATIONS_DEFAULT && (
-                  <button
-                    onClick={() => setShowAllDestinations(true)}
-                    className="w-full mt-3 py-2.5 rounded-2xl border border-dashed border-[#008080]/40 text-[12px] font-bold text-[#008080] bg-white hover:bg-[#e0f2f1] transition-all active:scale-[0.98]"
-                  >
-                    + {destinations.length - DESTINATIONS_DEFAULT} destinasi
-                    lainnya
-                  </button>
-                )}
+              {!showAllDest && destinations.length > DESTINATIONS_DEFAULT && (
+                <button
+                  onClick={() => setShowAllDest(true)}
+                  className="w-full mt-3 py-2.5 rounded-[14px]
+                             border border-dashed border-[#008080]/35
+                             text-[12px] font-bold text-[#008080] bg-white
+                             hover:bg-[#e0f2f1] transition-all active:scale-[0.98]
+                             flex items-center justify-center gap-1.5"
+                >
+                  <FiPlus className="text-xs" />
+                  {destinations.length - DESTINATIONS_DEFAULT} destinasi lainnya
+                </button>
+              )}
 
-              {showAllDestinations &&
-                destinations.length > DESTINATIONS_DEFAULT && (
-                  <p className="text-center text-[11px] text-gray-400 mt-3">
-                    Menampilkan semua {destinations.length} destinasi
-                  </p>
-                )}
+              {showAllDest && destinations.length > DESTINATIONS_DEFAULT && (
+                <p
+                  className="text-center text-[11px] text-gray-400 mt-3 flex
+                              items-center justify-center gap-1"
+                >
+                  <FiMap className="text-xs text-[#008080]" />
+                  Menampilkan semua {destinations.length} destinasi
+                </p>
+              )}
             </>
           )}
         </div>

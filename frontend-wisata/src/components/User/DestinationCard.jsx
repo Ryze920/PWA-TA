@@ -1,5 +1,6 @@
 import ResponsiveImage from "../services/ResponsiveImage";
 import { FiChevronRight } from "react-icons/fi";
+import { FiMapPin } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 
 const DestinationCard = ({ destination }) => {
@@ -20,7 +21,7 @@ const DestinationCard = ({ destination }) => {
           {destination.title}
         </p>
         <p className="text-[11px] text-gray-400 mt-0.5 truncate">
-          📍 {destination.location}
+          <FiMapPin className="inline-block mr-1" /> {destination.location}
         </p>
       </div>
       <div className="flex flex-col items-end gap-2 flex-shrink-0">
