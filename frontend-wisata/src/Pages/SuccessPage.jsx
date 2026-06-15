@@ -55,14 +55,14 @@ const SuccessPage = () => {
   };
 
   useEffect(() => {
-    if (!checkoutInfo?.orderId) return;
+    if (!checkoutInfo?.orderId || ticketData) return;
 
     const interval = setInterval(() => {
       fetchTicket(checkoutInfo);
     }, 3000);
 
     return () => clearInterval(interval);
-  }, [checkoutInfo?.orderId]);
+  }, [checkoutInfo?.orderId, ticketData]);
 
   useEffect(() => {
     const init = async () => {
