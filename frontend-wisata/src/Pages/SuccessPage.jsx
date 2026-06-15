@@ -13,8 +13,9 @@ const SuccessPage = () => {
   const navigate = useNavigate();
   const { state } = useLocation();
 
+  const isProduction = import.meta.env.VITE_APP_ENV === "production";
   const userLogin = getCurrentUser();
-
+  const [checking, setChecking] = useState(false);
   const [checkoutInfo, setCheckoutInfo] = useState(null);
   const [ticketData, setTicketData] = useState(null);
 
@@ -24,6 +25,18 @@ const SuccessPage = () => {
     phone: "",
   });
 
+  const fetchTicket = async (info) => {
+    if (!info?.orderId) return;
+
+    try {
+      setChecking(true);
+      const result = await orderApi.getTicket(info.orderId, info.claimToken);
+      setTicketData(result);
+    } finally {
+      setChecking(false);
+    }
+  };
+
   const [loading, setLoading] = useState(true);
   const [claiming, setClaiming] = useState(false);
   const [message, setMessage] = useState("");
@@ -31,36 +44,44 @@ const SuccessPage = () => {
   const getCheckoutInfo = () => {
     if (state?.orderId) return state;
 
-    return JSON.parse(localStorage.getItem("lastCheckout") || "null");
-  };
+    const saved = localStorage.getItem("lastCheckout");
+    if (!saved) return null;
 
-  const fetchTicket = async (info) => {
     try {
-      const result = await orderApi.getTicket(info.orderId, info.claimToken);
-      setTicketData(result);
-    } catch (error) {
-      console.warn("Tiket belum siap:", error.response?.data || error.message);
+      return JSON.parse(saved);
+    } catch {
+      return null;
     }
   };
 
   useEffect(() => {
+    if (!checkoutInfo?.orderId) return;
+
+    const interval = setInterval(() => {
+      fetchTicket(checkoutInfo);
+    }, 3000);
+
+    return () => clearInterval(interval);
+  }, [checkoutInfo?.orderId]);
+
+  useEffect(() => {
     const init = async () => {
-      try {
-        setLoading(true);
+      setLoading(true);
 
-        const info = getCheckoutInfo();
+      const info = state?.orderId
+        ? state
+        : JSON.parse(localStorage.getItem("lastCheckout") || "null");
 
-        if (!info?.orderId) {
-          setMessage("Data order tidak ditemukan");
-          return;
-        }
-
-        setCheckoutInfo(info);
-
-        await fetchTicket(info);
-      } finally {
+      if (!info?.orderId) {
+        setMessage("Data order tidak ditemukan");
         setLoading(false);
+        return;
       }
+
+      setCheckoutInfo(info);
+      await fetchTicket(info);
+
+      setLoading(false);
     };
 
     init();
@@ -158,8 +179,7 @@ const SuccessPage = () => {
             klik tombol simulasi.
           </div>
         )}
-
-        {!ticketData && (
+        {!ticketData && !isProduction && (
           <button
             onClick={handleDevMarkPaid}
             className="w-full mt-4 bg-yellow-500 text-white py-3 rounded-xl font-bold"
@@ -228,7 +248,7 @@ const SuccessPage = () => {
 
             <button
               onClick={handleClaimGuest}
-              disabled={claiming || !ticketData}
+              disabled={claiming || !checkoutInfo?.orderId}
               className="w-full bg-green-500 text-white py-3 rounded-xl font-bold disabled:opacity-50"
             >
               {claiming ? "Menyimpan..." : "Kirim QR ke Email"}
