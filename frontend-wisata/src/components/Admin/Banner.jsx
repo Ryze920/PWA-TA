@@ -406,12 +406,11 @@ const ModalForm = ({ data, onClose, onSave, isEdit, isSubmitting }) => {
               </label>
 
               <input
-                type="text"
+                type="date"
                 name="date"
                 value={form.date || ""}
                 onChange={handleChange}
                 className={inputClass}
-                placeholder="Cth: Kamis, 30 Nov 2026"
               />
             </div>
 

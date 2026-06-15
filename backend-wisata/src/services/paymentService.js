@@ -37,6 +37,11 @@ exports.createSnapTransaction = async (order, customer) => {
         name: order.title.substring(0, 50),
       },
     ],
+    callbacks: {
+      finish: "https://www.kahyangantiket.com/success",
+      error: "https://www.kahyangantiket.com/payment-error",
+      pending: "https://www.kahyangantiket.com/payment-pending",
+    },
   };
 
   const transaction = await snap.createTransaction(parameter);

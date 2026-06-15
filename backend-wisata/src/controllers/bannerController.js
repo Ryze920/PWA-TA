@@ -1,5 +1,19 @@
 const Banner = require("../models/Banner");
 
+const moment = require("moment");
+
+const parseDate = (val) => {
+  if (!val) return null;
+  if (/^\d{4}-\d{2}-\d{2}/.test(val)) return val;
+  const parsed = moment(
+    val,
+    ["DD MMM YYYY", "dddd, DD MMM YYYY", "D MMMM YYYY"],
+    "id",
+    true,
+  );
+  return parsed.isValid() ? parsed.format("YYYY-MM-DD") : null;
+};
+
 // GET /api/banners
 exports.getBanners = async (req, res) => {
   try {
