@@ -26,12 +26,25 @@ const SuccessPage = () => {
   });
 
   const fetchTicket = async (info) => {
-    if (!info?.orderId) return;
+    if (!info?.orderId) return false;
 
     try {
       setChecking(true);
+
       const result = await orderApi.getTicket(info.orderId, info.claimToken);
+
       setTicketData(result);
+      return true;
+    } catch (error) {
+      console.log(error.response?.data);
+
+      if (error.response?.status === 400) {
+        setMessage(
+          error.response?.data?.message || "Menunggu konfirmasi pembayaran...",
+        );
+      }
+
+      return false;
     } finally {
       setChecking(false);
     }
@@ -81,8 +94,24 @@ const SuccessPage = () => {
       }
 
       setCheckoutInfo(info);
-      await fetchTicket(info);
 
+      // Jika Midtrans redirect dengan status capture/settlement, sync dulu
+      const transactionStatus = searchParams.get("transaction_status");
+      const statusCode = searchParams.get("status_code");
+
+      if (
+        (transactionStatus === "capture" ||
+          transactionStatus === "settlement") &&
+        statusCode === "200"
+      ) {
+        try {
+          await paymentApi.syncStatus(info.orderId);
+        } catch (e) {
+          console.log("sync status gagal, lanjut polling", e);
+        }
+      }
+
+      await fetchTicket(info);
       setLoading(false);
     };
 
