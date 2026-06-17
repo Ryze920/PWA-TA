@@ -72,9 +72,7 @@ const SuccessPage = () => {
     const init = async () => {
       setLoading(true);
 
-      const info = state?.orderId
-        ? state
-        : JSON.parse(localStorage.getItem("lastCheckout") || "null");
+      const info = getCheckoutInfo();
 
       if (!info?.orderId) {
         setMessage("Data order tidak ditemukan");
@@ -134,7 +132,13 @@ const SuccessPage = () => {
         qrCodeImage: result.qrCodeImage,
       });
 
-      setMessage("QR tiket berhasil dikirim ke email kamu.");
+      setMessage(
+        "✅ Pembayaran berhasil. Tiket telah dikirim ke email. Mengalihkan...",
+      );
+
+      setTimeout(() => {
+        navigate("/");
+      }, 3000);
     } catch (error) {
       alert(
         error.response?.data?.message ||
@@ -252,7 +256,7 @@ const SuccessPage = () => {
 
             <button
               onClick={handleClaimGuest}
-              disabled={claiming || !checkoutInfo?.orderId}
+              disabled={claiming || !ticketData}
               className="w-full bg-green-500 text-white py-3 rounded-xl font-bold disabled:opacity-50"
             >
               {claiming ? "Menyimpan..." : "Kirim QR ke Email"}
