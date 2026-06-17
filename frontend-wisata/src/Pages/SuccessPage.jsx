@@ -1,7 +1,7 @@
 // src/Pages/SuccessPage.jsx
 
 import { useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
 import LoadingScreen from "../components/services/LoadingScreen";
 import { getCurrentUser } from "../utils/auth";
@@ -12,7 +12,7 @@ import { paymentApi } from "../services/paymentApi";
 const SuccessPage = () => {
   const navigate = useNavigate();
   const { state } = useLocation();
-
+  const [searchParams] = useSearchParams();
   const isProduction = import.meta.env.VITE_APP_ENV === "production";
   const userLogin = getCurrentUser();
   const [checking, setChecking] = useState(false);
@@ -44,16 +44,20 @@ const SuccessPage = () => {
   const getCheckoutInfo = () => {
     if (state?.orderId) return state;
 
-    const saved = localStorage.getItem("lastCheckout");
-    if (!saved) return null;
+    const orderId = searchParams.get("orderId");
 
-    try {
-      return JSON.parse(saved);
-    } catch {
-      return null;
+    if (orderId) {
+      const saved = JSON.parse(localStorage.getItem("lastCheckout") || "{}");
+
+      return {
+        orderId,
+        claimToken: saved.claimToken,
+        guestMode: saved.guestMode,
+      };
     }
-  };
 
+    return JSON.parse(localStorage.getItem("lastCheckout") || "null");
+  };
   useEffect(() => {
     if (!checkoutInfo?.orderId || ticketData) return;
 

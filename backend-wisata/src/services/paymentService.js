@@ -38,9 +38,9 @@ exports.createSnapTransaction = async (order, customer) => {
       },
     ],
     callbacks: {
-      finish: "https://www.kahyangantiket.com/success",
-      error: "https://www.kahyangantiket.com/payment-error",
-      pending: "https://www.kahyangantiket.com/payment-pending",
+      finish: `https://www.kahyangantiket.com/success?orderId=${order.id}`,
+      error: `https://www.kahyangantiket.com/payment-error?orderId=${order.id}`,
+      pending: `https://www.kahyangantiket.com/payment-pending?orderId=${order.id}`,
     },
   };
 
