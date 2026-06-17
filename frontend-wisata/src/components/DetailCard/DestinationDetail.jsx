@@ -31,7 +31,6 @@ const DestinationDetail = ({ data }) => {
         >
           <FiArrowLeft className="text-white text-base" />
         </button>
-        <button className="absolute top-12 right-4 md:top-6 z-10 w-9 h-9 rounded-[12px] bg-white/15 border border-white/25 flex items-center justify-center"></button>
 
         <div className="absolute bottom-4 lg:bottom-0 left-0 right-0 p-5 z-10">
           <div className="inline-flex items-center gap-1.5 bg-white/15 border border-white/20 rounded-full px-3 py-1.5 mb-2">
@@ -53,7 +52,7 @@ const DestinationDetail = ({ data }) => {
           {[
             { val: data.category ?? "—", label: "Kategori" },
             { val: data.duration ?? "—", label: "Durasi" },
-            { val: `${data.maxPassengers} Org`, label: "Maks. Pax" },
+            { val: `${data.maxPassengers} Org`, label: "Maks. Unit" },
           ].map((s, i) => (
             <div
               key={i}
@@ -155,7 +154,7 @@ const DestinationDetail = ({ data }) => {
           <div className="bg-white rounded-[20px] border border-black/[0.07] px-4 py-3.5 flex items-center justify-between">
             <div>
               <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wide">
-                Harga per Pax
+                Harga per Unit
               </p>
               <p className="text-[22px] font-extrabold text-[#008080] mt-0.5">
                 Rp {data.price.toLocaleString("id-ID")}

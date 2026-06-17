@@ -1,288 +1,258 @@
 ﻿Readme keseluruhan
 
-# 🏖️ WisataKu
+# 🏖️ WisataKu - Sistem Pemesanan Tiket Wisata
 
-Versi dokumentasi ini menyatukan dan memperjelas informasi untuk kedua bagian aplikasi: frontend (React PWA) dan backend (Express + PostgreSQL). README ini memuat struktur proyek, dependensi, spesifikasi teknis, alur bisnis, dan panduan setup agar pengembang atau tim QA dapat langsung menjalankan, mengembangkan, dan menguji aplikasi.
+![Status](https://img.shields.io/badge/status-active-brightgreen)
+![Version](https://img.shields.io/badge/version-2.0.0-blue)
+![License](https://img.shields.io/badge/license-MIT-green)
 
----
-
-## 📌 Ringkasan Singkat
-
-- Frontend: `frontend-wisata` — React + Vite, TailwindCSS, PWA-ready. Menyajikan UI untuk pengguna dan admin.
-- Backend: `backend-wisata` — Node.js + Express, Sequelize ORM, PostgreSQL. Menyediakan REST API untuk order, pembayaran, dan validasi QR ticket.
-
-Tujuan: Aplikasi pemesanan tiket wisata berbasis web dengan fitur e-ticket (QR), manajemen konten oleh admin, dan alur pembayaran sederhana untuk prototipe.
+**WisataKu** adalah aplikasi web full-stack modern untuk pemesanan tiket wisata dengan fitur progressive web app (PWA), e-ticket berbasis QR, pembayaran Midtrans, dan dashboard admin lengkap.
 
 ---
 
-## 🔎 Ruang Lingkup & Spesifikasi
+## 📋 Daftar Isi
 
-- Bahasa & runtime: Node.js v18+ (backend), React 19+ (frontend).
-- Database: PostgreSQL 12+ (via Sequelize ORM).
-- Autentikasi: JWT-based authentication untuk user/admin.
-- Format tiket: QR token (JWT) + QR image (Base64) untuk tampilan/print.
-- Status tiket: `PENDING`, `PAID`, `USED`, `CANCELLED`.
-- Fitur tambahan: Email notification, Push notifications, Offline sales tracking, Report generation (Excel).
-
-Kebutuhan minimal development:
-
-- Node.js v18+
-- npm v8+ atau yarn
-- PostgreSQL 12+
-- Nodemailer (untuk email notifications)
-- Web-Push (untuk push notifications)
+1. [Ringkasan Proyek](#-ringkasan-proyek)
+2. [Teknologi yang Digunakan](#-teknologi-yang-digunakan)
+3. [Struktur Proyek](#-struktur-proyek)
+4. [Quick Start](#-quick-start)
+5. [Fitur Utama](#-fitur-utama)
+6. [Alur Bisnis](#-alur-bisnis)
+7. [Dokumentasi Lengkap](#-dokumentasi-lengkap)
+8. [Kontribusi](#-kontribusi)
 
 ---
 
-## 🧭 Struktur Proyek (ringkas)
+## 🎯 Ringkasan Proyek
 
-Root menyimpan dua folder utama:
+WisataKu terdiri dari dua bagian utama:
 
-- `backend-wisata/` — API server
-  - `src/`
-    - `controllers/` — logika endpoint (order, scan, upload, payment)
-    - `models/` — Sequelize models (Ticket, User, Order, dll)
-    - `routes/` — definisi route API
-    - `config/` — koneksi DB, env
-  - `package.json` — dependensi backend
+| Bagian       | Teknologi                      | Deskripsi                                             |
+| ------------ | ------------------------------ | ----------------------------------------------------- |
+| **Frontend** | React 19 + Vite + TailwindCSS  | UI responsif dengan PWA support, untuk user dan admin |
+| **Backend**  | Node.js + Express + PostgreSQL | REST API lengkap dengan integrasi payment, email, QR  |
 
-- `frontend-wisata/` — React app
-  - `src/`
-    - `Pages/`, `components/`, `routes/`, `utils/`
-  - `package.json` — dependensi frontend, skrip dev/build
+### Fitur Kunci
 
-Lihat langsung struktur di workspace untuk daftar file lengkap.
-
----
-
-## 📦 Dependensi Utama
-
-- Backend (lihat `backend-wisata/package.json`):
-  - `express` — web framework
-  - `sequelize` + `pg` — ORM & driver PostgreSQL
-  - `jsonwebtoken` / `bcrypt` (jika ada auth tambahan)
-  - `multer` — upload files
-  - `qrcode` atau sejenisnya — generate QR image/base64
-
-- Frontend (lihat `frontend-wisata/package.json`):
-  - `react`, `react-dom`, `react-router-dom`
-  - `vite` — dev server / bundler
-  - `tailwindcss` — styling utility
-  - `axios` atau `fetch` untuk HTTP client
-
-Catatan: periksa masing-masing `package.json` untuk versi spesifik.
+- ✅ **Pemesanan Tiket Online** - Browse, pilih, checkout dengan real-time calculation
+- ✅ **E-Ticket QR Code** - Tiket digital unik untuk setiap order
+- ✅ **Payment Gateway** - Integrasi Midtrans untuk pembayaran aman
+- ✅ **Admin Dashboard** - Kelola tiket, destinasi, users, dan scan QR
+- ✅ **Progressive Web App** - Install ke home screen, offline support, push notifications
+- ✅ **Jelajahi Destinasi** - Browse wisata, kuliner lokal dengan filter & search
+- ✅ **Email Notifications** - Konfirmasi order, reset password, order updates
+- ✅ **Offline Sales Tracking** - Catat penjualan offline (cash, QRIS, transfer)
+- ✅ **Report Generation** - Export laporan penjualan ke Excel
 
 ---
 
-## 🧾 Model Data & API (ringkasan penting)
+## 🛠️ Teknologi yang Digunakan
 
-Model Order (intinya):
+### Frontend Stack
 
-- `id` (UUID PK)
-- `userId` (UUID | null) - referensi User jika login
-- `refType` (ENUM: `ticket`, `destination`, `banner`, `jelajahi`)
-- `refId` (UUID) - referensi ke TicketPackage, Destination, Banner, atau Jelajahi
-- `qty` (INTEGER) - jumlah tiket
-- `visitDate` (DATEONLY) - tanggal kunjungan
-- `visitTime` (TIME) - jam kunjungan (optional)
-- `title`, `location`, `price`, `total` - info produk
-- `status` (ENUM: `PENDING`, `PAID`, `USED`, `CANCELLED`)
-- `paymentStatus` (ENUM: `UNPAID`, `PAID`, `FAILED`, `EXPIRED`)
-- `qrToken` (TEXT unique) - JWT token untuk QR validation
-- `image` (JSONB) - struktur gambar (webp, jpeg, sources)
-- `inclusions` (JSONB) - fasilitas/inclusion
+```
+React 19.2.0              → UI Framework terbaru dengan hooks
+React Router 7.12.0      → Client-side routing
+Vite 7.2.4               → Build tool super cepat (ESM native)
+TailwindCSS 3.4.17       → Utility-first CSS framework
+Axios 1.13.2             → HTTP client dengan interceptors
+QRCode.react 4.2.0       → QR code generation
+React QR Scanner 2.5.1   → QR code scanner dari kamera
+Vite PWA Plugin 1.2.0    → Progressive Web App support
+```
 
-Model TicketPackage:
+### Backend Stack
 
-- id, title, location, price, facilities (JSONB), description, image (JSONB), isActive
-
-Model Destination:
-
-- id, name, category, rating, priceRange, distance, location, tags (JSONB), description, image (JSONB), isActive
-
-Model Jelajahi (tempat wisata, kuliner, etc):
-
-- id, name, type (jelajahi), lokasi, contact, sosialMedia (JSONB), category, image (JSONB), description, isActive
-
-Model Banner:
-
-- id, title, location, description, date, startTime, endTime, duration, price, facilities, image (JSONB), isActive
-
-Model User:
-
-- id, name, email (unique), password (hashed), role (ENUM: `USER`, `ADMIN`), avatar, phone (optional)
-
-Model OfflineDailySale:
-
-- id, salesDate (DATEONLY unique), cashAmount, qrisAmount, transferAmount, otherAmount, notes
-
-API utama yang sering digunakan:
-
-- `POST /api/orders` — buat order baru
-  - Body: `{ refType, refId, qty, visitDate, visitTime }`
-  - Response: order data + qrToken (null sampai pembayaran sukses)
-
-- `POST /api/payments/create` — buat transaksi Midtrans
-  - Body: `{ orderId }`
-  - Response: `snapToken`, `snapRedirectUrl`
-
-- `POST /api/admin/scan` — validasi tiket via qrToken
-  - Body: `{ qrToken }`
-  - Response: hasil validasi; update status ke `USED` jika valid
-
-Aturan validasi scan:
-
-1. Decode JWT token untuk ambil order data
-2. Cari order berdasarkan ID
-3. Jika tidak ditemukan → 404
-4. Jika visitDate tidak cocok hari ini → error
-5. Jika status === 'USED' → error (sudah dipakai)
-6. Jika paymentStatus !== 'PAID' → error
-7. Jika valid → set `status='USED'` dan return info
+```
+Express 5.2.1            → Web framework
+Sequelize 6.37.7        → ORM untuk database
+PostgreSQL 12+          → Database relasional
+JWT                     → Authentication token-based
+bcryptjs                → Password hashing
+Multer 2.1.1            → File upload handling
+Sharp 0.34.5            → Image compression & optimization
+QRCode 1.5.4            → QR code generation
+Nodemailer 8.0.10       → Email service
+Web-Push 3.6.7          → Push notifications
+Midtrans SDK            → Payment integration
+ExcelJS 4.4.0           → Excel report generation
+```
 
 ---
 
-## 🧾 Alur Bisnis (Business Flow)
+## 📁 Struktur Proyek
 
-1. **User Browse**: User membuka frontend → melihat daftar destinasi, tiket packages, dan jelajahi.
-2. **Pilih & Checkout**: User memilih tiket/destinasi → Checkout → mengisi data pemesan & quantity.
-3. **Buat Order**: Frontend memanggil `POST /api/orders` untuk membuat order.
-4. **Pembayaran**: Backend mengembalikan order dengan status `PENDING`.
-   - Jika via Midtrans: user melakukan pembayaran melalui snap modal.
-   - Webhook Midtrans akan update `paymentStatus` → `PAID` dan generate `qrToken`.
-   - Sistem mengirim email confirmation dengan tiket.
-5. **Terima Tiket**: User menerima halaman Success yang menampilkan QR code.
-   - QR code dapat disimpan, dicetak, atau dibagikan.
-6. **Masuk Lokasi**: Saat masuk lokasi, petugas/admin membuka `AdminScan` → scan QR.
-   - Frontend memanggil `POST /api/admin/scan` dengan `qrToken`.
-7. **Validasi Tiket**: Backend memvalidasi token (cek tanggal, status bayar, status tiket).
-   - Jika valid: tandai ticket sebagai `USED` dan izinkan masuk.
-   - Jika tidak: tampilkan error dengan alasan.
-8. **Offline Sales Tracking**: Admin dapat mencatat penjualan offline (cash, QRIS, transfer) harian.
-9. **Report Generation**: Admin dapat generate laporan penjualan harian/mingguan dalam format Excel.
-
-**Catatan Operasional**:
-
-- Semua aktivitas user tercatat di database (order, payment, scan).
-- Email otomatis dikirim untuk: registrasi, forgot password, order confirmation, payment status.
-- Push notifications dapat dikirim untuk promosi atau update pesanan.
-- Timezone server harus sinkron dengan timezone lokal untuk validasi tanggal.
+```
+WisataKu/
+│
+├── 📄 README.md                    ← Dokumentasi umum (file ini)
+├── .git/                           ← Git version control
+├── .gitignore
+│
+├── frontend-wisata/                ← React PWA Application
+│   ├── 📄 README.md               ← Dokumentasi frontend detail
+│   ├── package.json
+│   ├── vite.config.js
+│   ├── tailwind.config.js
+│   ├── postcss.config.js
+│   ├── eslint.config.js
+│   ├── .env.example
+│   ├── index.html
+│   ├── src/
+│   │   ├── main.jsx
+│   │   ├── App.jsx
+│   │   ├── index.css
+│   │   ├── Pages/
+│   │   │   ├── HomePage.jsx
+│   │   │   ├── JelajahiPage.jsx
+│   │   │   ├── DetailPage.jsx
+│   │   │   ├── CheckoutPage.jsx
+│   │   │   ├── SuccessPage.jsx
+│   │   │   ├── PesananPage.jsx
+│   │   │   ├── OrderDetailPage.jsx
+│   │   │   ├── LoginPage.jsx
+│   │   │   ├── RegisterPage.jsx
+│   │   │   ├── ForgotPasswordPage.jsx
+│   │   │   ├── ProfilePage.jsx
+│   │   │   ├── AboutUsPage.jsx
+│   │   │   └── Admin/
+│   │   ├── components/
+│   │   ├── routes/
+│   │   ├── services/
+│   │   ├── utils/
+│   │   └── assets/
+│   └── public/
+│
+└── backend-wisata/                 ← Express API Server
+    ├── 📄 README.md                ← Dokumentasi backend detail
+    ├── package.json
+    ├── .env.example
+    ├── generateVapid.js
+    ├── src/
+    │   ├── server.js
+    │   ├── config/
+    │   ├── controllers/
+    │   ├── models/
+    │   ├── routes/
+    │   ├── middleware/
+    │   ├── services/
+    │   ├── validations/
+    │   ├── utils/
+    │   └── uploads/
+    └── postman_collection.json
+```
 
 ---
 
-## ✨ Fitur Produk (User & Admin)
+## 🚀 Quick Start
 
-- Pengguna
-  - 🎫 Jelajah destinasi dan detail tiket/banner
-  - 🛒 Checkout tiket dan tampilan QR e-ticket
-  - 📱 Riwayat pesanan (dengan login)
-  - 👤 Halaman profil dan manage account
-  - 💌 Notifikasi email untuk pesanan
-  - 📲 Push notifications (PWA-ready)
+### Prasyarat
 
-- Admin
-  - 🔐 Login dengan JWT authentication
-  - 📊 Dashboard dengan analytics
-  - 🎫 Manage tiket packages (CRUD)
-  - 🗺️ Manage destinasi (CRUD)
-  - 🎨 Manage banner/events (CRUD)
-  - 🌍 Manage jelajahi (tempat kuliner, wisata, dll) (CRUD)
-  - 👥 Manage pengguna
-  - 📷 Scan/validasi QR tiket di gate
-  - 📈 Generate laporan penjualan (Excel)
-  - 💰 Track penjualan offline (cash, QRIS, transfer)
-  - 📧 Verifikasi & test email connection
+- **Node.js** v18+
+- **PostgreSQL** v12+
+- **npm** v8+ atau **yarn** v1.22+
 
-- Backend
-  - Generate & verify QR token (JWT-based)
-  - Generate QR image (qrcode library)
-  - Integrasi Midtrans untuk pembayaran
-  - Simpan & update status tiket
-  - Upload image (destinasi, banner, avatars) dengan compression
-  - Email service (Nodemailer)
-  - Push notification service (web-push)
-  - Excel report generation (ExcelJS)
+### 1️⃣ Clone & Setup Awal
 
----
+```bash
+git clone <repository-url>
+cd WisataKu
 
-## ⚙️ Setup & Jalankan (singkat)
+# Buat database PostgreSQL
+createdb wisata_db
+```
 
-1. Backend
+### 2️⃣ Setup Backend
 
 ```bash
 cd backend-wisata
 npm install
-# buat .env sesuai template di backend-wisata/.env.example (DB_*, PORT)
-npm start
+cp .env.example .env.local
+# Edit .env.local sesuai konfigurasi Anda
+npm run dev
 ```
 
-2. Frontend
+### 3️⃣ Setup Frontend
 
 ```bash
 cd frontend-wisata
 npm install
-# (opsional) buat .env.local dengan VITE_API_URL=http://localhost:5000/api
+cp .env.example .env.local
+# Edit .env.local: VITE_API_URL=http://localhost:5000/api
 npm run dev
 ```
 
-Default URL dev frontend biasanya `http://localhost:5173`.
+### 4️⃣ Akses Aplikasi
+
+- **User Frontend**: http://localhost:5173
+- **Admin Panel**: http://localhost:5173/admin
+- **API**: http://localhost:5000/api
 
 ---
 
-## 🔍 Testing & Pengembangan
+## ✨ Fitur Utama
 
-- Tes manual: buat order di frontend → lihat QR → scan lewat `AdminScan`.
-- Untuk automated tests: tambahkan unit/integration tests di masing-masing package.
-- Gunakan `sequelize-cli` migrations jika proyek berkembang ke produksi.
+### 👥 User Features
 
----
+- 🎫 Browse & filter tiket, destinasi, jelajahi
+- 🛒 Checkout dengan real-time price calculation
+- 💳 Pembayaran via Midtrans (CC, e-wallet, bank transfer)
+- 🎟️ E-ticket dengan QR code unik
+- 📱 Order history untuk user login
+- 👤 Profile management & avatar upload
+- 🔐 Auth dengan register, login, forgot password OTP
+- 📲 PWA features (install, offline, push notifications)
 
-## 🛠️ Catatan Pengembang & Rekomendasi
+### 👨‍💼 Admin Features
 
-- Ganti autentikasi berbasis `localStorage` dengan JWT/session-based auth untuk produksi.
-- Tambahkan webhooks / integrasi payment gateway untuk status `PAID` nyata.
-- Implementasikan rate limiting & sanitasi input pada API.
-- Pertimbangkan menyimpan QR image sebagai file pada storage (S3) dan simpan path di DB untuk mengurangi payload.
-
----
-
-## 📚 Referensi File Penting
-
-- Backend: lihat `backend-wisata/src/controllers/`, `backend-wisata/src/models/`, `backend-wisata/src/routes/`.
-- Frontend: lihat `frontend-wisata/src/Pages/`, `frontend-wisata/src/components/`, `frontend-wisata/src/routes/AppRoutes.jsx`.
-
----
-
-## 🧹 Kandidat File Tidak Digunakan
-
-File-file berikut perlu di-review untuk memastikan masih digunakan atau tidak:
-
-- `frontend-wisata/src/App.css` — kosong, perlu diperiksa apakah masih digunakan atau bisa dihapus.
-
-Catatan: Semua file lain sudah terintegrasi dengan baik dan difungsikan sesuai dengan kebutuhan aplikasi.
+- 🔐 JWT-based authentication
+- 📊 Dashboard dengan analytics & statistik
+- 🎫 CRUD ticket packages
+- 🗺️ CRUD destinasi wisata
+- 🌍 CRUD jelajahi (kuliner, wisata lokal)
+- 🎨 CRUD banners (event/promosi)
+- 👥 Manage users
+- 📷 QR scanner untuk validasi tiket
+- 📈 Generate laporan penjualan Excel
+- 💰 Track penjualan offline
+- ✉️ Email tools (test, send tickets)
 
 ---
 
-## 📝 Catatan Terkini (Update v2.0)
+## 🔄 Alur Bisnis
 
-Versi 2.0 dari WisataKu sudah menambahkan fitur-fitur berikut:
-
-1. **Autentikasi Proper**: Dari localStorage menuju JWT-based authentication
-2. **Email Service**: Integrasi Nodemailer untuk email notifications
-3. **Push Notifications**: Web-push untuk notifikasi mobile
-4. **Jelajahi Feature**: Manajemen tempat kuliner dan wisata lainnya
-5. **Offline Sales**: Tracking penjualan offline dengan berbagai metode pembayaran
-6. **Report Generation**: Generate laporan dalam format Excel
-7. **Image Optimization**: Compression dan responsive image handling dengan sharp
-8. **Admin User Management**: Dashboard untuk manage pengguna
+1. **Browse** → User lihat tiket & destinasi
+2. **Pilih** → Klik detail & pesan
+3. **Checkout** → Input data & quantity
+4. **Pembayaran** → Midtrans payment
+5. **Konfirmasi** → Terima QR code
+6. **Validasi** → Admin scan QR di gate
+7. **Masuk** → Tiket berhasil divalidasi
 
 ---
 
-Jika Anda ingin:
+## 📚 Dokumentasi Lengkap
 
-- Menambahkan fitur baru
-- Melakukan deployment ke production
-- Setup CI/CD pipeline
-- Membuat dokumentasi API endpoint yang lebih detail
+- **[Frontend README](./frontend-wisata/README.md)** - Detail setup, struktur, routing, komponen
+- **[Backend README](./backend-wisata/README.md)** - Detail database, API endpoints, services
 
-Beritahu saya untuk melanjutkan.
+---
+
+## 🤝 Kontribusi
+
+1. Branch baru: `git checkout -b feature/nama-fitur`
+2. Commit: `git commit -am 'Add: deskripsi'`
+3. Push: `git push origin feature/nama-fitur`
+4. Pull Request
+
+---
+
+## 📞 Support
+
+Untuk bantuan atau pertanyaan, buat issue di GitHub atau hubungi project lead.
+
+---
+
+**Last Updated**: 17 Juni 2026  
+**Version**: 2.0.0  
+**Status**: Active Development 🚀

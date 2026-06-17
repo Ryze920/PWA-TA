@@ -109,12 +109,12 @@ const BannerDetail = ({ data }) => {
               <FiClock className="text-[#008282] text-[15px]" />
             </div>
             <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
-              Durasi
+              Estimasi Durasi
             </p>
             <p className="text-[15px] font-extrabold text-gray-900 mt-0.5">
               {data.duration ?? "2 jam 30 mnt"}
             </p>
-            <p className="text-[11px] text-gray-400 mt-0.5">Per sesi</p>
+            <p className="text-[11px] text-gray-400 mt-0.5">Pada Acara</p>
           </div>
 
           {/* Harga */}
@@ -131,7 +131,7 @@ const BannerDetail = ({ data }) => {
               Rp {data.price?.toLocaleString("id-ID") ?? "—"}
             </p>
             <p className="text-[11px] text-white/60 mt-0.5">
-              Per orang · Dewasa
+              Per orang 
             </p>
           </div>
         </div>
