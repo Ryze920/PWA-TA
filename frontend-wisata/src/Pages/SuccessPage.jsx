@@ -1,11 +1,9 @@
 // src/Pages/SuccessPage.jsx
-
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
 import LoadingScreen from "../components/services/LoadingScreen";
 import { getCurrentUser } from "../utils/auth";
-
 import { orderApi } from "../services/orderApi";
 import { paymentApi } from "../services/paymentApi";
 
@@ -15,53 +13,29 @@ const SuccessPage = () => {
   const [searchParams] = useSearchParams();
   const isProduction = import.meta.env.VITE_APP_ENV === "production";
   const userLogin = getCurrentUser();
+
+  const [loading, setLoading] = useState(true);
   const [checking, setChecking] = useState(false);
+  const [claiming, setClaiming] = useState(false);
+  const [message, setMessage] = useState("");
   const [checkoutInfo, setCheckoutInfo] = useState(null);
   const [ticketData, setTicketData] = useState(null);
-
   const [guestData, setGuestData] = useState({
     name: "",
     email: "",
     phone: "",
   });
 
-  const fetchTicket = async (info) => {
-    if (!info?.orderId) return false;
-
-    try {
-      setChecking(true);
-
-      const result = await orderApi.getTicket(info.orderId, info.claimToken);
-
-      setTicketData(result);
-      return true;
-    } catch (error) {
-      console.log(error.response?.data);
-
-      if (error.response?.status === 400) {
-        setMessage(
-          error.response?.data?.message || "Menunggu konfirmasi pembayaran...",
-        );
-      }
-
-      return false;
-    } finally {
-      setChecking(false);
-    }
-  };
-
-  const [loading, setLoading] = useState(true);
-  const [claiming, setClaiming] = useState(false);
-  const [message, setMessage] = useState("");
+  // Pakai ref supaya interval selalu bisa akses nilai terbaru
+  const checkoutInfoRef = useRef(null);
+  const ticketDataRef = useRef(null);
 
   const getCheckoutInfo = () => {
     if (state?.orderId) return state;
 
     const orderId = searchParams.get("orderId");
-
     if (orderId) {
       const saved = JSON.parse(localStorage.getItem("lastCheckout") || "{}");
-
       return {
         orderId,
         claimToken: saved.claimToken,
@@ -71,15 +45,38 @@ const SuccessPage = () => {
 
     return JSON.parse(localStorage.getItem("lastCheckout") || "null");
   };
-  useEffect(() => {
-    if (!checkoutInfo?.orderId || ticketData) return;
 
-    const interval = setInterval(() => {
-      fetchTicket(checkoutInfo);
-    }, 3000);
+  const fetchTicket = async (info) => {
+    if (!info?.orderId) return false;
 
-    return () => clearInterval(interval);
-  }, [checkoutInfo?.orderId, ticketData]);
+    try {
+      setChecking(true);
+      const result = await orderApi.getTicket(info.orderId, info.claimToken);
+      setTicketData(result);
+      ticketDataRef.current = result;
+      return true;
+    } catch (error) {
+      const status = error.response?.status;
+      const msg = error.response?.data?.message || "";
+
+      if (status === 400) {
+        // Belum PAID — polling terus
+        setMessage("Menunggu konfirmasi pembayaran...");
+      } else if (status === 403) {
+        // claimToken salah atau hilang — stop polling, jangan loop terus
+        setMessage(
+          "❌ Sesi tiket tidak valid. Coba refresh atau hubungi admin.",
+        );
+        return "forbidden"; // nilai khusus untuk stop polling
+      } else if (status === 404) {
+        setMessage("❌ Order tidak ditemukan.");
+        return "not_found";
+      }
+      return false;
+    } finally {
+      setChecking(false);
+    }
+  };
 
   useEffect(() => {
     const init = async () => {
@@ -94,8 +91,9 @@ const SuccessPage = () => {
       }
 
       setCheckoutInfo(info);
+      checkoutInfoRef.current = info;
 
-      // Jika Midtrans redirect dengan status capture/settlement, sync dulu
+      // Sync dari Midtrans jika redirect dengan status sukses
       const transactionStatus = searchParams.get("transaction_status");
       const statusCode = searchParams.get("status_code");
 
@@ -111,6 +109,7 @@ const SuccessPage = () => {
         }
       }
 
+      // Coba fetch ticket pertama kali
       await fetchTicket(info);
       setLoading(false);
     };
@@ -118,16 +117,35 @@ const SuccessPage = () => {
     init();
   }, []);
 
+  // Polling tiap 3 detik — stop kalau sudah ada ticketData
+  useEffect(() => {
+    if (!checkoutInfo?.orderId) return;
+    if (ticketData) return;
+
+    const interval = setInterval(async () => {
+      if (ticketDataRef.current) {
+        clearInterval(interval);
+        return;
+      }
+      const result = await fetchTicket(checkoutInfoRef.current);
+      // Stop polling kalau 403 atau 404 — tidak ada gunanya retry
+      if (result === "forbidden" || result === "not_found") {
+        clearInterval(interval);
+      }
+    }, 3000);
+
+    return () => clearInterval(interval);
+  }, [checkoutInfo?.orderId, ticketData]);
+
   const handleDevMarkPaid = async () => {
+    const info = checkoutInfoRef.current;
+    if (!info?.orderId) return;
+
     try {
-      if (!checkoutInfo?.orderId) return;
-
       setLoading(true);
-
-      await paymentApi.markPaidDev(checkoutInfo.orderId);
-      await fetchTicket(checkoutInfo);
-
-      setMessage("Payment berhasil disimulasikan PAID");
+      await paymentApi.markPaidDev(info.orderId);
+      const success = await fetchTicket(info);
+      if (success) setMessage("Payment berhasil disimulasikan PAID ✅");
     } catch (error) {
       alert(error.response?.data?.message || "Gagal simulasi payment");
     } finally {
@@ -136,38 +154,34 @@ const SuccessPage = () => {
   };
 
   const handleClaimGuest = async () => {
+    if (!guestData.name || !guestData.email) {
+      alert("Nama dan email wajib diisi");
+      return;
+    }
+
+    const info = checkoutInfoRef.current;
+    if (!info?.orderId || !info?.claimToken) {
+      alert("Data order guest tidak lengkap");
+      return;
+    }
+
     try {
-      if (!guestData.name || !guestData.email) {
-        alert("Nama dan email wajib diisi");
-        return;
-      }
-
-      if (!checkoutInfo?.orderId || !checkoutInfo?.claimToken) {
-        alert("Data order guest tidak lengkap");
-        return;
-      }
-
       setClaiming(true);
 
-      const result = await orderApi.claimGuestOrder(checkoutInfo.orderId, {
+      const result = await orderApi.claimGuestOrder(info.orderId, {
         guestName: guestData.name,
         guestEmail: guestData.email,
         guestPhone: guestData.phone,
-        claimToken: checkoutInfo.claimToken,
+        claimToken: info.claimToken,
       });
 
-      setTicketData({
-        order: result.order,
-        qrCodeImage: result.qrCodeImage,
-      });
+      setTicketData({ order: result.order, qrCodeImage: result.qrCodeImage });
+      setMessage("✅ Tiket telah dikirim ke email. Mengalihkan ke home...");
 
-      setMessage(
-        "✅ Pembayaran berhasil. Tiket telah dikirim ke email. Mengalihkan...",
-      );
+      // Bersihkan localStorage setelah claim berhasil
+      localStorage.removeItem("lastCheckout");
 
-      setTimeout(() => {
-        navigate("/");
-      }, 3000);
+      setTimeout(() => navigate("/"), 3000);
     } catch (error) {
       alert(
         error.response?.data?.message ||
@@ -179,9 +193,7 @@ const SuccessPage = () => {
     }
   };
 
-  if (loading) {
-    return <LoadingScreen text="Mengecek status pembayaran..." />;
-  }
+  if (loading) return <LoadingScreen text="Mengecek status pembayaran..." />;
 
   if (!checkoutInfo) {
     return (
@@ -192,6 +204,7 @@ const SuccessPage = () => {
   }
 
   const order = ticketData?.order;
+  const isPaid = Boolean(ticketData);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#f6f7f9] p-5">
@@ -200,7 +213,7 @@ const SuccessPage = () => {
           Payment Success 🎉
         </h1>
 
-        <p className="text-center text-gray-500 mt-2 break-all">
+        <p className="text-center text-gray-500 mt-2 break-all text-sm">
           Order ID: {checkoutInfo.orderId}
         </p>
 
@@ -210,22 +223,28 @@ const SuccessPage = () => {
           </p>
         )}
 
-        {!ticketData && (
-          <div className="mt-5 bg-yellow-50 border border-yellow-200 rounded-xl p-4 text-sm text-yellow-700">
-            Payment belum terbaca PAID oleh backend. Kalau masih testing lokal,
-            klik tombol simulasi.
-          </div>
-        )}
-        {!ticketData && !isProduction && (
-          <button
-            onClick={handleDevMarkPaid}
-            className="w-full mt-4 bg-yellow-500 text-white py-3 rounded-xl font-bold"
-          >
-            Simulasikan Payment PAID
-          </button>
+        {/* Belum PAID */}
+        {!isPaid && (
+          <>
+            <div className="mt-5 bg-yellow-50 border border-yellow-200 rounded-xl p-4 text-sm text-yellow-700">
+              {checking
+                ? "Mengecek status pembayaran..."
+                : "Menunggu konfirmasi pembayaran dari Midtrans..."}
+            </div>
+
+            {!isProduction && (
+              <button
+                onClick={handleDevMarkPaid}
+                className="w-full mt-4 bg-yellow-500 text-white py-3 rounded-xl font-bold"
+              >
+                Simulasikan Payment PAID
+              </button>
+            )}
+          </>
         )}
 
-        {ticketData && order && (
+        {/* Info order setelah PAID */}
+        {isPaid && order && (
           <div className="mt-5 bg-gray-50 rounded-xl p-4">
             <p className="font-bold text-gray-800">{order.title}</p>
             <p className="text-sm text-gray-500 mt-1">
@@ -237,12 +256,12 @@ const SuccessPage = () => {
           </div>
         )}
 
-        {userLogin ? (
+        {/* User login */}
+        {userLogin && (
           <div className="mt-6">
             <p className="text-center text-sm text-gray-500">
               Tiket akan masuk ke riwayat kamu.
             </p>
-
             <button
               onClick={() => navigate("/pesanan")}
               className="w-full mt-4 bg-[#008080] text-white py-3 rounded-xl font-bold"
@@ -250,51 +269,55 @@ const SuccessPage = () => {
               Lihat Riwayat
             </button>
           </div>
-        ) : (
+        )}
+
+        {/* Guest — hanya tampil kalau BUKAN user login */}
+        {!userLogin && (
           <div className="mt-6">
-            <p className="text-sm text-center text-gray-500 mb-3">
-              Lengkapi data untuk kirim QR tiket ke email.
-            </p>
-
-            <input
-              placeholder="Nama lengkap"
-              value={guestData.name}
-              onChange={(e) =>
-                setGuestData({ ...guestData, name: e.target.value })
-              }
-              className="w-full border p-3 rounded-xl mb-2"
-            />
-
-            <input
-              placeholder="Email"
-              value={guestData.email}
-              onChange={(e) =>
-                setGuestData({ ...guestData, email: e.target.value })
-              }
-              className="w-full border p-3 rounded-xl mb-2"
-            />
-
-            <input
-              placeholder="No. HP"
-              value={guestData.phone}
-              onChange={(e) =>
-                setGuestData({ ...guestData, phone: e.target.value })
-              }
-              className="w-full border p-3 rounded-xl mb-3"
-            />
-
-            <button
-              onClick={handleClaimGuest}
-              disabled={claiming || !ticketData}
-              className="w-full bg-green-500 text-white py-3 rounded-xl font-bold disabled:opacity-50"
-            >
-              {claiming ? "Menyimpan..." : "Kirim QR ke Email"}
-            </button>
-
-            {!ticketData && (
-              <p className="text-xs text-center text-gray-400 mt-2">
-                Tombol aktif setelah payment PAID.
+            {!isPaid ? (
+              <p className="text-xs text-center text-gray-400">
+                Form aktif setelah pembayaran dikonfirmasi.
               </p>
+            ) : (
+              <>
+                <p className="text-sm text-center text-gray-500 mb-3">
+                  Lengkapi data untuk kirim QR tiket ke email.
+                </p>
+
+                <input
+                  placeholder="Nama lengkap"
+                  value={guestData.name}
+                  onChange={(e) =>
+                    setGuestData({ ...guestData, name: e.target.value })
+                  }
+                  className="w-full border p-3 rounded-xl mb-2"
+                />
+                <input
+                  placeholder="Email"
+                  type="email"
+                  value={guestData.email}
+                  onChange={(e) =>
+                    setGuestData({ ...guestData, email: e.target.value })
+                  }
+                  className="w-full border p-3 rounded-xl mb-2"
+                />
+                <input
+                  placeholder="No. HP (opsional)"
+                  value={guestData.phone}
+                  onChange={(e) =>
+                    setGuestData({ ...guestData, phone: e.target.value })
+                  }
+                  className="w-full border p-3 rounded-xl mb-3"
+                />
+
+                <button
+                  onClick={handleClaimGuest}
+                  disabled={claiming}
+                  className="w-full bg-green-500 text-white py-3 rounded-xl font-bold disabled:opacity-50"
+                >
+                  {claiming ? "Menyimpan..." : "Kirim QR ke Email"}
+                </button>
+              </>
             )}
           </div>
         )}
