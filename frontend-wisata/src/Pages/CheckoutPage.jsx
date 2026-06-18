@@ -1,11 +1,9 @@
 // src/Pages/CheckoutPage.jsx
-
 import { useNavigate, useLocation } from "react-router-dom";
 import { useState } from "react";
 
 import { getCurrentUser } from "../utils/auth";
 import LoadingScreen from "../components/services/LoadingScreen";
-
 import { orderApi } from "../services/orderApi";
 import { paymentApi } from "../services/paymentApi";
 
@@ -52,6 +50,7 @@ const CheckoutPage = () => {
 
       setLoading(true);
 
+      // 1. Buat order
       const orderResult = await orderApi.create({
         refType: type,
         refId: data.id,
@@ -61,31 +60,29 @@ const CheckoutPage = () => {
       });
 
       const order = orderResult.order;
-      const claimToken = orderResult.claimToken;
+      const claimToken = orderResult.claimToken; // claimToken dari createOrder, bukan payment
 
+      // 2. Buat payment
       const payment = await paymentApi.create(order.id);
 
-      localStorage.setItem(
-        "lastCheckout",
-        JSON.stringify({
-          orderId: order.id,
-          claimToken: payment.claimToken || claimToken,
-          guestMode: !user,
-        }),
-      );
+      // 3. Simpan ke localStorage DAN sessionStorage
+      // sessionStorage sebagai backup — tidak hilang saat redirect dalam tab yang sama
+      const checkoutData = {
+        orderId: order.id,
+        claimToken: claimToken || null,
+        guestMode: !user,
+      };
 
+      localStorage.setItem("lastCheckout", JSON.stringify(checkoutData));
+      sessionStorage.setItem("lastCheckout", JSON.stringify(checkoutData));
+
+      // 4. Redirect ke Midtrans atau langsung ke success
       if (payment.snapRedirectUrl) {
         window.location.href = payment.snapRedirectUrl;
-        return;
+        return; // stop di sini — Midtrans akan redirect ke /success?orderId=...
       }
 
-      navigate("/success", {
-        state: {
-          orderId: order.id,
-          claimToken: payment.claimToken || claimToken,
-          guestMode: !user,
-        },
-      });
+      navigate("/success", { state: checkoutData });
     } catch (error) {
       console.error("Gagal checkout:", error);
       alert(
@@ -208,7 +205,8 @@ const CheckoutPage = () => {
               />
             </div>
           </div>
-          {/* ── Warning Jadwal ── */}
+
+          {/* Warning Jadwal */}
           <div className="mt-3 flex items-start gap-2.5 bg-amber-50 border border-amber-200 rounded-2xl px-3.5 py-3">
             <svg
               className="shrink-0 mt-0.5"
@@ -350,8 +348,6 @@ const styles = {
     display: "flex",
     flexDirection: "column",
   },
-
-  /* Header */
   header: {
     backgroundColor: "#008282",
     paddingTop: "env(safe-area-inset-top, 0px)",
@@ -381,8 +377,6 @@ const styles = {
     cursor: "pointer",
     WebkitTapHighlightColor: "transparent",
   },
-
-  /* Scrollable content */
   content: {
     flex: 1,
     overflowY: "auto",
@@ -391,16 +385,12 @@ const styles = {
     flexDirection: "column",
     gap: 12,
   },
-
-  /* Cards */
   card: {
     backgroundColor: "#fff",
     borderRadius: 16,
     padding: "16px",
     boxShadow: "0 1px 3px rgba(0,130,130,0.06)",
   },
-
-  /* Venue card */
   venueBadge: {
     display: "inline-flex",
     alignItems: "center",
@@ -440,8 +430,6 @@ const styles = {
     fontWeight: 700,
     color: "#008282",
   },
-
-  /* Section header (icon + title) */
   sectionHeader: {
     display: "flex",
     alignItems: "center",
@@ -464,8 +452,6 @@ const styles = {
     color: "#0d2b2b",
     letterSpacing: "-0.1px",
   },
-
-  /* Schedule */
   scheduleGrid: {
     display: "grid",
     gridTemplateColumns: "1fr 1fr",
@@ -496,8 +482,6 @@ const styles = {
     fontFamily: "inherit",
     WebkitAppearance: "none",
   },
-
-  /* Quantity */
   qtyRow: {
     display: "flex",
     alignItems: "center",
@@ -539,8 +523,6 @@ const styles = {
     minWidth: 24,
     textAlign: "center",
   },
-
-  /* Total card */
   totalCard: {
     backgroundColor: "#008282",
     borderRadius: 16,
@@ -577,8 +559,6 @@ const styles = {
     color: "rgba(255,255,255,0.6)",
     margin: "4px 0 0",
   },
-
-  /* Footer */
   footer: {
     position: "fixed",
     bottom: 0,
@@ -604,8 +584,6 @@ const styles = {
     letterSpacing: "-0.2px",
     WebkitTapHighlightColor: "transparent",
   },
-
-  /* Empty state */
   emptyState: {
     minHeight: "100dvh",
     display: "flex",
@@ -615,9 +593,7 @@ const styles = {
     gap: 12,
     backgroundColor: "#f0f4f4",
   },
-  emptyIcon: {
-    fontSize: 48,
-  },
+  emptyIcon: { fontSize: 48 },
   emptyText: {
     fontSize: 15,
     color: "#7a9a9a",
