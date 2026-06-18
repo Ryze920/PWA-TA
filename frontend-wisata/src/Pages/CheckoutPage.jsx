@@ -1,9 +1,11 @@
 // src/Pages/CheckoutPage.jsx
+
 import { useNavigate, useLocation } from "react-router-dom";
 import { useState } from "react";
 
 import { getCurrentUser } from "../utils/auth";
 import LoadingScreen from "../components/services/LoadingScreen";
+
 import { orderApi } from "../services/orderApi";
 import { paymentApi } from "../services/paymentApi";
 
@@ -60,13 +62,14 @@ const CheckoutPage = () => {
       });
 
       const order = orderResult.order;
-      const claimToken = orderResult.claimToken; // claimToken dari createOrder, bukan payment
+      const claimToken = orderResult.claimToken; // dari createOrder, bukan payment
 
       // 2. Buat payment
       const payment = await paymentApi.create(order.id);
 
-      // 3. Simpan ke localStorage DAN sessionStorage
-      // sessionStorage sebagai backup — tidak hilang saat redirect dalam tab yang sama
+      // 3. Simpan ke KEDUA storage sebelum redirect
+      // localStorage bisa hilang saat Midtrans redirect di beberapa browser/device
+      // sessionStorage lebih tahan terhadap cross-origin redirect
       const checkoutData = {
         orderId: order.id,
         claimToken: claimToken || null,
@@ -76,12 +79,15 @@ const CheckoutPage = () => {
       localStorage.setItem("lastCheckout", JSON.stringify(checkoutData));
       sessionStorage.setItem("lastCheckout", JSON.stringify(checkoutData));
 
-      // 4. Redirect ke Midtrans atau langsung ke success
+      console.log("Saved checkoutData:", checkoutData); // debug — hapus setelah fix
+
+      // 4. Redirect ke Midtrans atau Success page
       if (payment.snapRedirectUrl) {
         window.location.href = payment.snapRedirectUrl;
-        return; // stop di sini — Midtrans akan redirect ke /success?orderId=...
+        return;
       }
 
+      // Fallback kalau tidak ada snapRedirectUrl (misal dev mode)
       navigate("/success", { state: checkoutData });
     } catch (error) {
       console.error("Gagal checkout:", error);
@@ -206,7 +212,6 @@ const CheckoutPage = () => {
             </div>
           </div>
 
-          {/* Warning Jadwal */}
           <div className="mt-3 flex items-start gap-2.5 bg-amber-50 border border-amber-200 rounded-2xl px-3.5 py-3">
             <svg
               className="shrink-0 mt-0.5"
@@ -593,7 +598,9 @@ const styles = {
     gap: 12,
     backgroundColor: "#f0f4f4",
   },
-  emptyIcon: { fontSize: 48 },
+  emptyIcon: {
+    fontSize: 48,
+  },
   emptyText: {
     fontSize: 15,
     color: "#7a9a9a",
