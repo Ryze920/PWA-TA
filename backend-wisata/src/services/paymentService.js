@@ -12,23 +12,23 @@ const coreApi = new midtransClient.CoreApi({
   clientKey: process.env.MIDTRANS_CLIENT_KEY,
 });
 
+// services/paymentService.js
 exports.createSnapTransaction = async (order, customer) => {
   const shortOrderId = order.id.split("-")[0];
   const timestamp = Date.now().toString(36);
-
   const midtransOrderId = `WK-${shortOrderId}-${timestamp}`;
+
+  const claimParam = order.claimToken ? `&claimToken=${order.claimToken}` : "";
 
   const parameter = {
     transaction_details: {
       order_id: midtransOrderId,
       gross_amount: Number(order.total),
     },
-
     customer_details: {
       first_name: customer.name,
       email: customer.email,
     },
-
     item_details: [
       {
         id: order.refId,
@@ -38,14 +38,13 @@ exports.createSnapTransaction = async (order, customer) => {
       },
     ],
     callbacks: {
-      finish: `https://www.kahyangantiket.com/success?orderId=${order.id}`,
+      finish: `https://www.kahyangantiket.com/success?orderId=${order.id}${claimParam}`,
       error: `https://www.kahyangantiket.com/payment-error?orderId=${order.id}`,
       pending: `https://www.kahyangantiket.com/payment-pending?orderId=${order.id}`,
     },
   };
 
   const transaction = await snap.createTransaction(parameter);
-
   return {
     midtransOrderId,
     snapToken: transaction.token,

@@ -35,7 +35,9 @@ const SuccessPage = () => {
 
     const orderId = searchParams.get("orderId");
     if (orderId) {
-      // Coba localStorage dulu, fallback ke sessionStorage
+      // Prioritas: URL param → localStorage → sessionStorage
+      const claimTokenFromUrl = searchParams.get("claimToken");
+
       const savedLocal = JSON.parse(
         localStorage.getItem("lastCheckout") || "null",
       );
@@ -44,11 +46,17 @@ const SuccessPage = () => {
       );
       const saved = savedLocal || savedSession || {};
 
-      console.log("saved checkout data:", saved); // debug sementara
+      const claimToken = claimTokenFromUrl || saved.claimToken || null;
+
+      console.log("claimToken source:", {
+        fromUrl: claimTokenFromUrl,
+        fromStorage: saved.claimToken,
+        final: claimToken,
+      });
 
       return {
         orderId,
-        claimToken: saved.claimToken || null,
+        claimToken,
         guestMode: saved.guestMode ?? !userLogin,
       };
     }
