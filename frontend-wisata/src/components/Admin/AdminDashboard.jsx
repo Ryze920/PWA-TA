@@ -16,6 +16,8 @@ import {
   FiChevronRight,
   FiBell,
 } from "react-icons/fi";
+import { useNavigate } from "react-router-dom";
+import { logoutAdmin } from "../../utils/auth";
 
 const menuItems = [
   { name: "Dashboard", path: "/admin", icon: FiGrid },
@@ -33,6 +35,16 @@ const AdminDashboard = ({ children }) => {
 
   const activeMenu = menuItems.find((m) => m.path === location.pathname);
   const activeMenuName = activeMenu?.name || "Menu";
+
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logoutAdmin();
+
+    navigate("/login", {
+      replace: true,
+    });
+  };
 
   return (
     <div
@@ -151,7 +163,10 @@ const AdminDashboard = ({ children }) => {
 
         {/* Logout */}
         <div className="px-3 pb-5 pt-2 border-t border-gray-100 shrink-0">
-          <button className="logout-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-500">
+          <button
+            onClick={handleLogout}
+            className="logout-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-500 hover:bg-red-50 transition"
+          >
             <span className="w-8 h-8 rounded-lg bg-red-50 text-red-400 flex items-center justify-center shrink-0">
               <FiLogOut size={15} />
             </span>

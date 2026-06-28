@@ -78,6 +78,71 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,
+
+        // Runtime caching strategies for API calls and assets
+        runtimeCaching: [
+          // Orders API - Network first with cache fallback
+          {
+            urlPattern: /^https?.*\/api\/orders/,
+            handler: "NetworkFirst",
+            options: {
+              cacheName: "orders-cache",
+              networkTimeoutSeconds: 5,
+              expiration: {
+                maxEntries: 50,
+                maxAgeSeconds: 24 * 60 * 60, // 24 hours
+              },
+            },
+          },
+          // Jelajahi API - Cache first
+          {
+            urlPattern: /^https?.*\/api\/jelajahi/,
+            handler: "CacheFirst",
+            options: {
+              cacheName: "jelajahi-cache",
+              expiration: {
+                maxEntries: 100,
+                maxAgeSeconds: 7 * 24 * 60 * 60, // 7 days
+              },
+            },
+          },
+          // Destinations API - Cache first
+          {
+            urlPattern: /^https?.*\/api\/destinations/,
+            handler: "CacheFirst",
+            options: {
+              cacheName: "destinations-cache",
+              expiration: {
+                maxEntries: 100,
+                maxAgeSeconds: 7 * 24 * 60 * 60, // 7 days
+              },
+            },
+          },
+          // Images - Cache first
+          {
+            urlPattern: /^https?.*\.(jpg|jpeg|png|gif|webp|svg)$/,
+            handler: "CacheFirst",
+            options: {
+              cacheName: "image-cache",
+              expiration: {
+                maxEntries: 200,
+                maxAgeSeconds: 30 * 24 * 60 * 60, // 30 days
+              },
+            },
+          },
+          // CSS and JS - Cache first
+          {
+            urlPattern: /^https?.*\.(css|js)$/,
+            handler: "CacheFirst",
+            options: {
+              cacheName: "static-cache",
+              expiration: {
+                maxEntries: 200,
+                maxAgeSeconds: 30 * 24 * 60 * 60, // 30 days
+              },
+            },
+          },
+        ],
       },
 
       devOptions: {

@@ -1,6 +1,12 @@
 // src/Pages/PesananPage.jsx
 import { useState, useEffect } from "react";
-import { FiBell, FiSearch, FiChevronRight } from "react-icons/fi";
+import {
+  FiBell,
+  FiSearch,
+  FiChevronRight,
+  FiWifi,
+  FiWifiOff,
+} from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
 import { HiOutlineTicket } from "react-icons/hi";
 import ResponsiveImage from "../components/services/ResponsiveImage";
@@ -19,21 +25,49 @@ const PesananPage = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [orders, setOrders] = useState([]);
+  const [offline, setOffline] = useState(!navigator.onLine);
+  const [isFromCache, setIsFromCache] = useState(false);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const handleOnline = () => setOffline(false);
+    const handleOffline = () => setOffline(true);
+
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+
+    return () => {
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+    };
+  }, []);
 
   useEffect(() => {
     const fetchMyOrders = async () => {
       try {
         setLoading(true);
+        setError(null);
 
         const data = await orderApi.getMyOrders();
 
         setOrders(data);
+        setIsFromCache(false);
       } catch (error) {
         console.error("Gagal mengambil riwayat pesanan:", error);
-        alert(
-          error.response?.data?.message ||
-            "Gagal mengambil riwayat pesanan. Silakan login ulang.",
-        );
+
+        // Check if we have cached data
+        const cachedOrders = await orderApi.getCachedOrders();
+        if (cachedOrders && cachedOrders.length > 0) {
+          setOrders(cachedOrders);
+          setIsFromCache(true);
+          setError("offline");
+        } else {
+          setError("error");
+          console.error(
+            "Error details:",
+            error.response?.data?.message || error.message,
+          );
+        }
       } finally {
         setLoading(false);
       }
@@ -51,6 +85,21 @@ const PesananPage = () => {
   const navigate = useNavigate();
   return (
     <div className="min-h-screen bg-[#f8fafc] font-[Plus_Jakarta_Sans] pb-28 md:pb-12 md:pl-[220px]">
+      {/* OFFLINE BANNER */}
+      {offline || isFromCache ? (
+        <div className="sticky top-0 z-50 bg-amber-50 border-b border-amber-200 px-4 py-3 flex items-center gap-3 md:px-6">
+          <FiWifiOff className="text-amber-600 text-lg flex-shrink-0" />
+          <div className="flex-1">
+            <p className="text-sm font-semibold text-amber-900">Mode Offline</p>
+            <p className="text-xs text-amber-700 mt-0.5">
+              {isFromCache
+                ? "Menampilkan data yang disimpan sebelumnya"
+                : "Perangkat offline - data mungkin tidak terbaru"}
+            </p>
+          </div>
+        </div>
+      ) : null}
+
       {/* HEADER */}
       <div
         className="bg-gradient-to-br from-[#008080] to-[#006666] pt-12 pb-24 px-5 relative overflow-hidden 
@@ -104,9 +153,21 @@ const PesananPage = () => {
 
       {/* CONTENT */}
       <div className="px-4 -mt-12 relative z-10 space-y-4 max-w-3xl md:mx-auto md:px-6 md:mt-4">
+        {/* ERROR STATE */}
+        {error === "error" && !loading && (
+          <div className="bg-red-50 border border-red-200 rounded-[20px] px-5 py-5 text-center">
+            <p className="text-sm font-semibold text-red-700">
+              Gagal mengambil riwayat pesanan
+            </p>
+            <p className="text-xs text-red-600 mt-1">
+              Silakan periksa koneksi internet atau login ulang
+            </p>
+          </div>
+        )}
+
         <div className="flex justify-between items-end pt-1">
           <p className="text-xs font-bold text-white uppercase tracking-wider">
-            Daftar Pesanan
+            Daftar Pesanan {isFromCache && "(Offline)"}
           </p>
           <p className="text-xs font-medium text-white/85">
             {filtered.length} tiket

@@ -1,6 +1,12 @@
 // src/services/orderApi.js
 
 import api from "./api";
+import {
+  getFromCache,
+  getCacheById,
+  saveToCache,
+  STORES,
+} from "./cacheService";
 
 export const orderApi = {
   create: async (payload) => {
@@ -10,7 +16,18 @@ export const orderApi = {
 
   getMyOrders: async () => {
     const res = await api.get("/orders/me");
+
     return res.data.data;
+  },
+
+  getCachedOrders: async () => {
+    try {
+      const cached = await getFromCache(STORES.ORDERS);
+      return cached || [];
+    } catch (error) {
+      console.error("Error getting cached orders:", error);
+      return [];
+    }
   },
 
   getById: async (id, claimToken) => {

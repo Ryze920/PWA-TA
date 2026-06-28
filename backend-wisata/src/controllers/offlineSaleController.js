@@ -155,7 +155,7 @@ exports.updateOfflineSale = async (req, res) => {
 // DELETE /api/offline-sales/:id
 exports.deleteOfflineSale = async (req, res) => {
   try {
-    const sale = await OfflineDailySSale.findByPk(req.params.id);
+    const sale = await OfflineDailySale.findByPk(req.params.id);
 
     if (!sale) {
       return res.status(404).json({
@@ -166,14 +166,16 @@ exports.deleteOfflineSale = async (req, res) => {
 
     await sale.destroy();
 
-    res.json({
+    return res.json({
       success: true,
       message: "Penjualan offline berhasil dihapus",
     });
   } catch (error) {
-    res.status(500).json({
+    console.error(error);
+
+    return res.status(500).json({
       success: false,
-      message: "Gagal hapus penjualan offline",
+      message: "Gagal menghapus penjualan offline",
       error: error.message,
     });
   }

@@ -99,16 +99,34 @@ const AdminRoute = ({ children, activeMenu }) => {
 };
 
 // ==========================================
-// 4. ROUTES UTAMA
+// 4. PUBLIC ROUTE (Khusus User)
+// ==========================================
+const PublicRoute = ({ children }) => {
+  const admin = getAdmin();
+
+  if (admin) {
+    return <Navigate to="/admin" replace />;
+  }
+
+  return children;
+};
+
+// ==========================================
+// ROUTES UTAMA
 // ==========================================
 const AppRoutes = () => {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
-
       {/* ================= PUBLIC ================= */}
-      {/* Pengunjung biasa bisa akses tanpa login */}
-      <Route element={<PublicLayout />}>
+
+      <Route
+        element={
+          <PublicRoute>
+            <PublicLayout />{" "}
+          </PublicRoute>
+        }
+      >
         <Route path="/" element={<HomePage />} />
         <Route path="/jelajahi" element={<JelajahiPage />} />
         <Route path="/detail/:type/:id" element={<DetailPage />} />

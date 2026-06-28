@@ -14,12 +14,13 @@
 
 1. [Ringkasan Proyek](#-ringkasan-proyek)
 2. [Teknologi yang Digunakan](#-teknologi-yang-digunakan)
-3. [Struktur Proyek](#-struktur-proyek)
-4. [Quick Start](#-quick-start)
-5. [Fitur Utama](#-fitur-utama)
-6. [Alur Bisnis](#-alur-bisnis)
-7. [Dokumentasi Lengkap](#-dokumentasi-lengkap)
-8. [Kontribusi](#-kontribusi)
+3. [Database](#-database)
+4. [Struktur Proyek](#-struktur-proyek)
+5. [Quick Start](#-quick-start)
+6. [Fitur Utama](#-fitur-utama)
+7. [Alur Bisnis](#-alur-bisnis)
+8. [Dokumentasi Lengkap](#-dokumentasi-lengkap)
+9. [Kontribusi](#-kontribusi)
 
 ---
 
@@ -80,7 +81,126 @@ ExcelJS 4.4.0           → Excel report generation
 
 ---
 
-## 📁 Struktur Proyek
+## �️ Database
+
+Backend WisataKu menggunakan PostgreSQL sebagai basis data relasional. Koneksi database di-handle oleh Sequelize pada `backend-wisata/src/config/database.js`, dengan konfigurasi yang dibaca dari environment variables.
+
+Variabel basis data yang digunakan:
+
+- `DB_HOST`
+- `DB_PORT`
+- `DB_NAME`
+- `DB_USER`
+- `DB_PASSWORD`
+
+### Skema Database Utama
+
+#### `User`
+
+- `id` UUID PK
+- `name` STRING
+- `email` STRING (unique, lowercase)
+- `password` STRING
+- `role` ENUM(`USER`, `ADMIN`)
+- `avatar` STRING
+- `createdAt`, `updatedAt`
+
+#### `TicketPackage`
+
+- `id` UUID PK
+- `type` STRING (default `ticket`)
+- `title` STRING
+- `location` STRING
+- `price` INTEGER
+- `facilities` JSONB
+- `description` TEXT
+- `image` JSONB
+- `isActive` BOOLEAN
+- `createdAt`, `updatedAt`
+
+#### `Destination`
+
+- `id` UUID PK
+- `type` STRING (default `destination`)
+- `title` STRING
+- `location` STRING
+- `category` STRING
+- `price` INTEGER
+- `maxPassengers` INTEGER
+- `duration` STRING
+- `description` TEXT
+- `route` JSONB
+- `facilities` JSONB
+- `image` JSONB
+- `isActive` BOOLEAN
+- `createdAt`, `updatedAt`
+
+#### `Jelajahi`
+
+- `id` UUID PK
+- `type` STRING (default `jelajahi`)
+- `name` STRING
+- `lokasi` STRING
+- `contact` STRING
+- `sosialMedia` JSONB
+- `category` STRING
+- `rating` FLOAT
+- `priceRange` STRING
+- `distance` STRING
+- `tags` JSONB
+- `description` TEXT
+- `image` JSONB
+- `isActive` BOOLEAN
+- `createdAt`, `updatedAt`
+
+#### `Banner`
+
+- `id` UUID PK
+- `type` STRING (default `banner`)
+- `title` STRING
+- `location` STRING
+- `description` TEXT
+- `date` DATEONLY
+- `startTime` STRING
+- `endTime` STRING
+- `duration` STRING
+- `price` INTEGER
+- `facilities` JSONB
+- `image` JSONB
+- `isActive` BOOLEAN
+- `createdAt`, `updatedAt`
+
+#### `Order`
+
+- `id` UUID PK
+- `userId` UUID
+- `guestName` STRING
+- `guestEmail` STRING
+- `guestPhone` STRING
+- `claimStatus` ENUM(`UNCLAIMED`, `CLAIMED`)
+- `claimToken` TEXT (unique)
+- `refId` UUID
+- `refType` ENUM(`ticket`, `destination`, `banner`)
+- `title` STRING
+- `location` STRING
+- `price` INTEGER
+- `qty` INTEGER
+- `total` INTEGER
+- `visitDate` DATEONLY
+- `visitTime` STRING
+- `status` ENUM(`PENDING`, `PAID`, `USED`, `CANCELLED`)
+- `paymentStatus` ENUM(`UNPAID`, `PAID`, `FAILED`, `EXPIRED`)
+- `inclusions` JSONB
+- `image` JSONB
+- `qrToken` TEXT (unique)
+- `midtransOrderId` STRING
+- `snapToken` STRING
+- `snapRedirectUrl` TEXT
+- `createdAt`, `updatedAt`
+
+---
+
+## �📁 Struktur Proyek
 
 ```
 WisataKu/
@@ -125,21 +245,176 @@ WisataKu/
 │
 └── backend-wisata/                 ← Express API Server
     ├── 📄 README.md                ← Dokumentasi backend detail
-    ├── package.json
-    ├── .env.example
-    ├── generateVapid.js
-    ├── src/
-    │   ├── server.js
-    │   ├── config/
-    │   ├── controllers/
-    │   ├── models/
-    │   ├── routes/
-    │   ├── middleware/
-    │   ├── services/
-    │   ├── validations/
-    │   ├── utils/
-    │   └── uploads/
-    └── postman_collection.json
+    ├── 📄 README_DETAIL.md         ← Setup & configuration guide lengkap
+    ├── 📄 README_OLD.md            ← Dokumentasi versi lama
+    ├── 📄 package.json             ← Dependencies & npm scripts
+    ├── 📄 generateVapid.js         ← VAPID key generator
+    ├── 📄 postman_collection.json  ← API testing collection
+    ├── 📄 wisata.sqlite            ← SQLite backup (optional)
+    ├── 📄 .env                     ← Environment variables (git-ignored)
+    ├── 📄 .env.example             ← Environment template
+    ├── node_modules/               ← Dependencies (auto-generated)
+    ├── package-lock.json           ← Lock file
+    │
+    └── src/
+        ├── 📄 server.js            ← 🚀 Main Application Entry Point
+        │                           (Sequelize sync, Express setup, routes)
+        │
+        ├── config/
+        │   └── database.js         └─ Sequelize + PostgreSQL Connection
+        │
+        ├── controllers/            ├─ 💼 Business Logic Layer (13 files)
+        │   ├── adminController.js  │  ├─ Dashboard analytics & user management
+        │   ├── authController.js   │  ├─ Register, login, password reset
+        │   ├── bannerController.js │  ├─ Banner CRUD & event management
+        │   ├── destinationController.js ├─ Destination CRUD & search
+        │   ├── jelajahiController.js │  ├─ Local places CRUD & filtering
+        │   ├── mailController.js   │  ├─ Email operations & templates
+        │   ├── notificationController.js ├─ Push notifications management
+        │   ├── offlineSaleController.js ├─ Offline sales tracking
+        │   ├── orderController.js  │  ├─ Order creation & management
+        │   ├── paymentController.js │ ├─ Midtrans payment integration
+        │   ├── reportController.js │  ├─ Report generation & export
+        │   ├── ticketController.js │  ├─ Ticket package CRUD
+        │   └── uploadController.js │  └─ File uploads & image processing
+        │
+        ├── models/                 ├─ 📊 Sequelize ORM Models (9 files)
+        │   ├── User.js             │  ├─ User accounts (id, email, password, role)
+        │   ├── TicketPackage.js    │  ├─ Ticket packages (title, location, price, etc)
+        │   ├── Destination.js      │  ├─ Destinations (tour packages with route/facilities)
+        │   ├── Jelajahi.js         │  ├─ Local places (kuliner, wisata, rating)
+        │   ├── Banner.js           │  ├─ Banners/events (date, time, price)
+        │   ├── Order.js            │  ├─ Orders (ticket bookings, payment status, QR)
+        │   ├── PushSubscription.js │  ├─ Web push subscriptions (endpoints, keys)
+        │   ├── PasswordResetOtp.js │  ├─ OTP password reset management
+        │   └── OfflineDailySale.js │  └─ Offline sales tracking (date, amount)
+        │
+        ├── routes/                 ├─ 🛣️ API Routes (13 files)
+        │   ├── authRoutes.js       │  ├─ /api/auth (register, login, forgot-password)
+        │   ├── ticketRoutes.js     │  ├─ /api/tickets (CRUD ticket packages)
+        │   ├── destinationRoutes.js │ ├─ /api/destinations (CRUD + search)
+        │   ├── jelajahiRoutes.js   │  ├─ /api/jelajahi (CRUD local places)
+        │   ├── bannerRoutes.js     │  ├─ /api/banners (CRUD events/banners)
+        │   ├── orderRoutes.js      │  ├─ /api/orders (create, list, claim tickets)
+        │   ├── paymentRoutes.js    │  ├─ /api/payments (Midtrans webhook, status)
+        │   ├── adminRoutes.js      │  ├─ /api/admin (dashboard, QR scan, users)
+        │   ├── uploadRoutes.js     │  ├─ /api/uploads (image upload/serve)
+        │   ├── notificationRoutes.js │ ├─ /api/notifications (push subscribe)
+        │   ├── mailRoutes.js       │  ├─ /api/mail (email testing/sending)
+        │   ├── offlineSaleRoutes.js │ ├─ /api/offline-sales (CRUD sales records)
+        │   └── reportRoutes.js     │  └─ /api/reports (Excel export, statistics)
+        │
+        ├── middleware/             ├─ 🛡️ Middleware & Auth (5 files)
+        │   ├── authMiddleware.js   │  ├─ JWT token verification (protect, optionalProtect)
+        │   ├── adminMiddleware.js  │  ├─ Admin role authorization
+        │   ├── errorMiddleware.js  │  ├─ Global error handler & formatting
+        │   ├── uploadMiddleware.js │  ├─ Multer file upload validation
+        │   └── validateMiddleware.js │ └─ Input validation & sanitization
+        │
+        ├── services/               ├─ 🔌 External Services (6 files)
+        │   ├── api.js              │  ├─ Axios instance with interceptors
+        │   ├── emailService.js     │  ├─ Nodemailer Gmail (registration, orders)
+        │   ├── paymentService.js   │  ├─ Midtrans Snap payment gateway
+        │   ├── notificationService.js │ ├─ Web-push notifications
+        │   ├── qrService.js        │  ├─ QR code generation & validation
+        │   └── imageService.js     │  └─ Sharp image compression & optimization
+        │
+        ├── validations/            ├─ ✅ Input Validation (1 file)
+        │   └── authValidation.js   │  └─ Auth input schema validation
+        │
+        ├── utils/                  ├─ 🛠️ Utility Functions (3 files)
+        │   ├── errorHandler.js     │  ├─ Custom error class & formatting
+        │   ├── responseHandler.js  │  ├─ Standard response wrapper
+        │   └── validators.js       │  └─ Email, UUID, password validators
+        │
+        └── uploads/                └─ 📦 File Storage
+            ├── avatars/            ├─ User profile pictures
+            ├── banners/            ├─ Banner/event images
+            ├── destinations/       ├─ Destination photos
+            ├── jelajahi/           ├─ Local place photos
+            ├── tickets/            ├─ Ticket images
+            └── temp/               └─ Temporary files
+```
+
+### Frontend Structure (`frontend-wisata/`)
+
+```
+frontend-wisata/
+├── 📄 package.json
+├── 📄 vite.config.js
+├── 📄 tailwind.config.js
+├── 📄 postcss.config.js
+├── 📄 eslint.config.js
+├── 📄 index.html
+├── public/
+│   └── screenshots/
+├── dev-dist/                       ← PWA Service Worker
+│   ├── registerSW.js
+│   ├── sw.js
+│   └── workbox-*.js
+└── src/
+    ├── main.jsx
+    ├── App.jsx
+    ├── App.css
+    ├── index.css
+    ├── Pages/  (13 pages)
+    │   ├── HomePage.jsx
+    │   ├── JelajahiPage.jsx
+    │   ├── DetailPage.jsx
+    │   ├── CheckoutPage.jsx
+    │   ├── SuccessPage.jsx
+    │   ├── PesananPage.jsx
+    │   ├── OrderDetailPage.jsx
+    │   ├── LoginPage.jsx
+    │   ├── RegisterPage.jsx
+    │   ├── ForgotPasswordPage.jsx
+    │   ├── ProfilePage.jsx
+    │   ├── AboutUsPage.jsx
+    │   └── Admin/
+    │       ├── AdminDashboard.jsx
+    │       ├── ManageTickets.jsx
+    │       ├── ManageUsers.jsx
+    │       ├── QRScanner.jsx
+    │       ├── Reports.jsx
+    │       └── (other admin pages)
+    │
+    ├── components/
+    │   ├── Admin/                  ├─ Admin components
+    │   ├── User/                   ├─ User components
+    │   ├── DetailCard/             ├─ Detail cards
+    │   └── services/               └─ Service components
+    │
+    ├── routes/
+    │   └── AppRoutes.jsx
+    │
+    ├── services/                   ├─ API Services
+    │   ├── authService.js
+    │   ├── ticketService.js
+    │   ├── orderService.js
+    │   ├── paymentService.js
+    │   ├── uploadService.js
+    │   ├── notificationService.js
+    │   └── apiClient.js
+    │
+    ├── utils/
+    │   ├── formatters.js
+    │   ├── validators.js
+    │   ├── constants.js
+    │   └── helpers.js
+    │
+    ├── data/
+    │   └── dataNav.js
+    │
+    ├── layout/
+    │   ├── PublicLayout.jsx
+    │   └── AdminLayout.jsx
+    │
+    ├── assets/
+    │   ├── icons/
+    │   ├── images/
+    │   └── fonts/
+    │
+    └── Image/
 ```
 
 ---

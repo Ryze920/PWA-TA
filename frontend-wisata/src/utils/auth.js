@@ -1,6 +1,5 @@
 // src/utils/auth.js
 
-// SIMPAN DATA LOGIN DARI BACKEND
 export const saveAuth = ({ token, user }) => {
   localStorage.setItem("token", token);
   localStorage.setItem("user", JSON.stringify(user));

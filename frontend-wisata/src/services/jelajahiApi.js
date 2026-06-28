@@ -1,11 +1,27 @@
 // src/services/jelajahiApi.js
 
 import api from "./api";
+import {
+  getFromCache,
+  getCacheById,
+  saveToCache,
+  STORES,
+} from "./cacheService";
 
 export const jelajahiApi = {
   getAll: async () => {
     const res = await api.get("/jelajahi");
     return res.data.data;
+  },
+
+  getCachedPlaces: async () => {
+    try {
+      const cached = await getFromCache(STORES.JELAJAHI);
+      return cached || [];
+    } catch (error) {
+      console.error("Error getting cached places:", error);
+      return [];
+    }
   },
 
   getById: async (id) => {

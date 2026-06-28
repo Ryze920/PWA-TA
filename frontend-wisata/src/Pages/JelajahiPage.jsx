@@ -2,6 +2,7 @@
 
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
+import { FiWifiOff } from "react-icons/fi";
 
 import ResponsiveImage from "../components/services/ResponsiveImage";
 import SkeletonCard from "../components/services/SkeletonCard";
@@ -14,17 +15,46 @@ const JelajahiPage = () => {
 
   const [loading, setLoading] = useState(true);
   const [places, setPlaces] = useState([]);
+  const [offline, setOffline] = useState(!navigator.onLine);
+  const [isFromCache, setIsFromCache] = useState(false);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const handleOnline = () => setOffline(false);
+    const handleOffline = () => setOffline(true);
+
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+
+    return () => {
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+    };
+  }, []);
+
   useEffect(() => {
     const fetchJelajahi = async () => {
       try {
         setLoading(true);
+        setError(null);
 
         const data = await jelajahiApi.getAll();
 
         setPlaces(data);
+        setIsFromCache(false);
       } catch (error) {
         console.error("Gagal mengambil data jelajahi dari backend:", error);
-        console.log("Fallback ke data jelajahidata.js");
+
+        // Try to get cached data
+        const cachedPlaces = await jelajahiApi.getCachedPlaces();
+        if (cachedPlaces && cachedPlaces.length > 0) {
+          setPlaces(cachedPlaces);
+          setIsFromCache(true);
+          console.log("Using cached jelajahi data");
+        } else {
+          setError("error");
+          console.log("No cached data available");
+        }
       } finally {
         setLoading(false);
       }
@@ -35,6 +65,21 @@ const JelajahiPage = () => {
 
   return (
     <div className="min-h-screen bg-[#f6f7f9] font-[Plus_Jakarta_Sans] pb-28 md:pl-60">
+      {/* OFFLINE BANNER */}
+      {offline || isFromCache ? (
+        <div className="sticky top-0 z-50 bg-amber-50 border-b border-amber-200 px-4 py-3 flex items-center gap-3 md:px-6">
+          <FiWifiOff className="text-amber-600 text-lg flex-shrink-0" />
+          <div className="flex-1">
+            <p className="text-sm font-semibold text-amber-900">Mode Offline</p>
+            <p className="text-xs text-amber-700 mt-0.5">
+              {isFromCache
+                ? "Menampilkan data yang disimpan sebelumnya"
+                : "Perangkat offline - data mungkin tidak terbaru"}
+            </p>
+          </div>
+        </div>
+      ) : null}
+
       {/* HEADER */}
       <div className="bg-[#008080] px-5 pt-12 pb-20 relative overflow-hidden md:pt-10 md:pb-16 md:px-10">
         <div className="absolute -top-14 -right-14 w-44 h-44 rounded-full bg-white/[0.06]" />
@@ -51,11 +96,40 @@ const JelajahiPage = () => {
             Tempat Nongkrong dan Staycation paling hits!{" "}
             <FaFire className="inline-block ml-1" />
           </p>
+          {isFromCache && (
+            <p className="text-xs text-yellow-100 mt-2 font-medium">
+              (Offline Mode - Data tersimpan)
+            </p>
+          )}
         </div>
       </div>
 
+      {/* ERROR STATE */}
+      {error === "error" && !loading && (
+        <div className="px-4 md:px-8 lg:px-12 -mt-10 relative z-10 pt-4">
+          <div className="bg-red-50 border border-red-200 rounded-[20px] px-5 py-5 text-center">
+            <p className="text-sm font-semibold text-red-700">
+              Gagal memuat data jelajahi
+            </p>
+            <p className="text-xs text-red-600 mt-1">
+              Silakan periksa koneksi internet atau coba lagi nanti
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* CONTENT */}
       <div className="px-4 -mt-10 relative z-10 md:px-8 lg:px-12">
+        {places.length === 0 && !loading && (
+          <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
+            <div className="text-4xl mb-4">🏖️</div>
+            <p className="text-base font-bold text-gray-700">Tidak ada data</p>
+            <p className="text-sm text-gray-400 mt-1">
+              Coba sambungkan ke internet atau refresh halaman
+            </p>
+          </div>
+        )}
+
         {/* MOBILE */}
         <div className="flex flex-col gap-4 md:hidden">
           {loading
