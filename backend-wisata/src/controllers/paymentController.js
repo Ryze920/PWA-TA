@@ -26,8 +26,7 @@ exports.createPayment = async (req, res) => {
       });
     }
 
-    // Kalau order punya userId, hanya pemilik akun itu yang boleh bayar
-    // Kalau guest order userId null, boleh dibayar tanpa token
+  
     if (order.userId && (!req.user || order.userId !== req.user.id)) {
       return res.status(403).json({
         success: false,
