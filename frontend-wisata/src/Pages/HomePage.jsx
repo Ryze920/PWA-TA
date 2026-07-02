@@ -268,14 +268,24 @@ const HomePage = () => {
           {/* info button — navigate ke /about */}
           <button
             onClick={() => navigate("/about")}
-            className="w-10 h-10 rounded-[13px] bg-white/14 hover:bg-white/22
-                       active:scale-95 border border-white/25 flex items-center
-                       justify-center relative transition-all"
+            className="group flex items-center gap-2 h-10 px-3 sm:px-4 rounded-full
+             bg-white/14 hover:bg-white/22 active:scale-95
+             border border-white/25 transition-all relative"
           >
-            <FiInfo className="text-white text-lg" />
+            <FiInfo className="text-white text-lg shrink-0" />
+
+            <span
+              className="text-white text-sm font-medium whitespace-nowrap
+                    max-w-0 opacity-0 overflow-hidden
+                    sm:max-w-[100px] sm:opacity-100
+                    transition-all duration-300"
+            >
+              About Us
+            </span>
+
             <span
               className="absolute top-[7px] right-[7px] w-[7px] h-[7px]
-                             bg-yellow-400 rounded-full border-[1.5px] border-[#008282]"
+               bg-yellow-400 rounded-full border-[1.5px] border-[#008282]"
             />
           </button>
         </div>

@@ -1,5 +1,15 @@
 // src/Pages/AboutUsPage.jsx
-import { FiSun, FiCloud, FiImage } from "react-icons/fi";
+import {
+  FiSun,
+  FiCloud,
+  FiImage,
+  FiBriefcase,
+  FiFileText,
+  FiUsers,
+  FiClock,
+  FiTag,
+  FiCheckCircle,
+} from "react-icons/fi";
 import { GiCastle, GiPegasus } from "react-icons/gi";
 import { MdForest } from "react-icons/md";
 import ResponsiveImage from "../components/services/ResponsiveImage";
@@ -33,6 +43,50 @@ const galleryData = [
     span: "col-span-3 md:col-span-2 h-44 md:h-40",
   },
 ];
+
+// --- PROFIL USAHA ---
+const businessProfile = {
+  namaUsaha: "Wisata Negeri Kahyangan",
+  desaPengelola: "Pemerintah Desa Wonolelo",
+  tahunBerdiri: "2022",
+  penanggungJawab: "Supri",
+  kontakPenanggungJawab: "+62 815 1071 0464",
+};
+
+// --- DATA DUMMY: PRODUK & LAYANAN ---
+// Ganti harga, jam, dan deskripsi sesuai kondisi aktual di lapangan.
+const productServices = [
+  {
+    id: 1,
+    title: "Tiket Masuk Wisata",
+    price: "Rp 25.000 / orang",
+    desc: "Akses masuk ke seluruh area utama Negeri Kahyangan, termasuk spot foto Kastil Eropa dan Lautan Awan.",
+  },
+  {
+    id: 2,
+    title: "Destinasi Jeep",
+    price: "Rp 500.000 - 1.100.000 / sesi",
+    desc: "Rute eksplorasi alam dan destinasi menarik di sekitar Negeri Kahyangan tersedia berbagai kategori mulai dari Short, Medium, dan Long.",
+  },
+
+  {
+    id: 3,
+    title: "Area Parkir",
+    price: "Rp 5.000 (motor) / Rp 10.000 (mobil)",
+    desc: "Fasilitas parkir kendaraan pengunjung, tersedia area roda dua dan roda empat.",
+  },
+];
+
+const operationalInfo = {
+  jamOperasional: "08.00 – 17.00 WIB (Senin – Minggu)",
+  fasilitas: [
+    "Toilet umum",
+    "Musala",
+    "Area parkir",
+    "Spot foto",
+    "Warung/kios kuliner lokal",
+  ],
+};
 
 const AboutUsPage = () => {
   return (
@@ -181,6 +235,117 @@ const AboutUsPage = () => {
             </span>
             , kini hadir lebih megah dengan identitas baru yang lebih ikonik.
           </p>
+        </div>
+
+        {/* Profil Usaha */}
+        <div className="fade-up delay-3 mb-7">
+          <div className="flex items-center gap-2 mb-3">
+            <div
+              className="w-1 h-6 rounded-full"
+              style={{
+                background: "linear-gradient(180deg, #008282, #00c2b8)",
+              }}
+            />
+            <h2 className="font-bold text-gray-800 text-base flex items-center gap-2">
+              <FiBriefcase className="text-[#008080]" /> Profil Usaha
+            </h2>
+          </div>
+
+          <div
+            className="bg-white rounded-2xl border border-gray-100 p-4"
+            style={{ boxShadow: "0 2px 12px rgba(0,0,0,0.05)" }}
+          >
+            <dl className="divide-y divide-gray-100">
+              {[
+                ["Nama Usaha", businessProfile.namaUsaha],
+                ["Naungan", businessProfile.desaPengelola],
+                ["Tahun Berdiri", businessProfile.tahunBerdiri],
+                ["Penanggung Jawab", businessProfile.penanggungJawab],
+                [
+                  "Kontak Penanggung Jawab",
+                  businessProfile.kontakPenanggungJawab,
+                ],
+              ].map(([label, value]) => (
+                <div
+                  key={label}
+                  className="flex flex-col gap-0.5 py-2.5 first:pt-0 last:pb-0"
+                >
+                  <dt className="text-[11px] font-semibold text-gray-400 uppercase tracking-wide">
+                    {label}
+                  </dt>
+                  <dd className="text-sm text-gray-800 font-medium">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+
+        {/* Produk & Layanan */}
+        <div className="fade-up delay-3 mb-7">
+          <div className="flex items-center gap-2 mb-3">
+            <div
+              className="w-1 h-6 rounded-full"
+              style={{
+                background: "linear-gradient(180deg, #008282, #00c2b8)",
+              }}
+            />
+            <h2 className="font-bold text-gray-800 text-base flex items-center gap-2">
+              <FiTag className="text-[#008080]" /> Produk &amp; Layanan
+            </h2>
+          </div>
+
+          <div className="flex flex-col gap-2.5">
+            {productServices.map((item) => (
+              <div
+                key={item.id}
+                className="bg-white rounded-2xl border border-gray-100 p-4"
+                style={{ boxShadow: "0 2px 12px rgba(0,0,0,0.05)" }}
+              >
+                <div className="flex items-start justify-between gap-3 mb-1">
+                  <p className="font-bold text-gray-800 text-sm">
+                    {item.title}
+                  </p>
+                  <span className="shrink-0 text-[11px] font-bold text-white bg-[#008282] px-2.5 py-1 rounded-full">
+                    {item.price}
+                  </span>
+                </div>
+                <p className="text-gray-500 text-xs leading-relaxed">
+                  {item.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          {/* Info operasional */}
+          <div
+            className="mt-3 bg-white rounded-2xl border border-gray-100 p-4"
+            style={{ boxShadow: "0 2px 12px rgba(0,0,0,0.05)" }}
+          >
+            <div className="flex items-center gap-2 mb-2.5">
+              <FiClock className="text-[#008282]" size={16} />
+              <p className="text-sm font-bold text-gray-800">Jam Operasional</p>
+            </div>
+            <p className="text-gray-600 text-xs mb-3">
+              {operationalInfo.jamOperasional}
+            </p>
+
+            <div className="flex items-center gap-2 mb-2.5">
+              <FiFileText className="text-[#008282]" size={16} />
+              <p className="text-sm font-bold text-gray-800">
+                Fasilitas Tersedia
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {operationalInfo.fasilitas.map((f) => (
+                <span
+                  key={f}
+                  className="text-[11px] font-medium text-[#008282] bg-[#e6f7f7] px-2.5 py-1 rounded-full"
+                >
+                  {f}
+                </span>
+              ))}
+            </div>
+          </div>
         </div>
 
         {/* Highlights */}

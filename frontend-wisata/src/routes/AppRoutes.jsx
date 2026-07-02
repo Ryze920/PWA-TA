@@ -12,6 +12,7 @@ import DetailPage from "../Pages/DetailPage";
 import ProfilePage from "../Pages/ProfilePage";
 import AboutUsPage from "../Pages/AboutUsPage";
 import CopyrightFooter from "../components/User/CopyrightFooter";
+import ContactUsPage from "../Pages/ContactUsPage";
 
 // -- AUTH USER --
 import { getCurrentUser, getAdmin } from "../utils/auth";
@@ -137,6 +138,7 @@ const AppRoutes = () => {
         <Route path="/order-detail/:id" element={<OrderDetailPage />} />
         <Route path="/about" element={<AboutUsPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/contact" element={<ContactUsPage />} />
 
         {/* Protected Routes */}
         <Route
