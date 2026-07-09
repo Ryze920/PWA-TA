@@ -267,7 +267,7 @@ const HomePage = () => {
 
           {/* info button — navigate ke /about */}
           <button
-            onClick={() => navigate("/about")}
+            onClick={() => navigate("/contact")}
             className="group flex items-center gap-2 h-10 px-3 sm:px-4 rounded-full
              bg-white/14 hover:bg-white/22 active:scale-95
              border border-white/25 transition-all relative"
@@ -280,7 +280,7 @@ const HomePage = () => {
                     sm:max-w-[100px] sm:opacity-100
                     transition-all duration-300"
             >
-              About Us
+              Contact Us
             </span>
 
             <span
