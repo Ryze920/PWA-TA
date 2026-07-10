@@ -27,12 +27,10 @@ import { ticketApi } from "../services/ticketApi";
 import { bannerApi } from "../services/bannerApi";
 import { destinationApi } from "../services/destinationApi";
 
-// ── konstanta ─────────────────────────────────────────────────────────────────
 const TICKETS_DEFAULT_MOBILE = 2;
 const TICKETS_DEFAULT_DESKTOP = 4;
 const DESTINATIONS_DEFAULT = 3;
 
-// ── section header ─────────────────────────────────────────────────────────────
 const SectionHeader = ({ title, icon: Icon, showAll, onToggle, total }) => (
   <div className="flex justify-between items-center mb-3">
     <h2 className="text-[15px] font-extrabold text-gray-900 flex items-center gap-1.5">

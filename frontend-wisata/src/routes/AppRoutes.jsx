@@ -137,9 +137,9 @@ const AppRoutes = () => {
         <Route path="/order-detail" element={<OrderDetailPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/order-detail/:id" element={<OrderDetailPage />} />
-        <Route path="/about" element={<AboutUsPage />} />
+        {/* <Route path="/about" element={<AboutUsPage />} /> */}
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-        {/* <Route path="/contact" element={<ContactUsPage />} /> */}
+        <Route path="/contact" element={<ContactUsPage />} />
         <Route path="/about-kahyangan" element={<ProduklayananPage />} />
 
         {/* Protected Routes */}

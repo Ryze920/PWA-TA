@@ -10,7 +10,7 @@ import { FiCloud, FiPhoneCall, FiMail, FiMapPin } from "react-icons/fi";
 
 import TiketImg from "../assets/Kastil.webp";
 import ShuttleImg from "../assets/Shuttle.jpeg";
-import JeepImg from "../assets/AboutUs3.webp";
+import JeepImg from "../assets/Jeep.jpeg";
 import EventImg from "../assets/LautanAwan.webp";
 
 import AboutUs1 from "../assets/Kastil.webp";
