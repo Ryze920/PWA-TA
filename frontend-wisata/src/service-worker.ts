@@ -81,13 +81,15 @@ registerRoute(
 
 // Images - Cache first with expiration
 registerRoute(
-  ({ request }) => request.destination === "image",
-  new CacheFirst({
-    cacheName: "image-cache",
+  ({ request }) =>
+    request.destination === "style" || request.destination === "script",
+
+  new StaleWhileRevalidate({
+    cacheName: "static-cache",
     plugins: [
       new ExpirationPlugin({
         maxEntries: 200,
-        maxAgeSeconds: 30 * 24 * 60 * 60, // 30 days
+        maxAgeSeconds: 30 * 24 * 60 * 60,
       }),
     ],
   }),
@@ -98,16 +100,15 @@ registerRoute(
   ({ request }) =>
     request.destination === "style" ||
     request.destination === "script" ||
-    request.destination === "font",
-  new CacheFirst({
-    cacheName: "static-cache",
-    plugins: [
-      new ExpirationPlugin({
-        maxEntries: 200,
-        maxAgeSeconds: 30 * 24 * 60 * 60, // 30 days
-      }),
-    ],
-  }),
+    new StaleWhileRevalidate({
+      cacheName: "static-cache",
+      plugins: [
+        new ExpirationPlugin({
+          maxEntries: 200,
+          maxAgeSeconds: 30 * 24 * 60 * 60, // 30 days
+        }),
+      ],
+    }),
 );
 
 // Broadcast update when cache is updated
